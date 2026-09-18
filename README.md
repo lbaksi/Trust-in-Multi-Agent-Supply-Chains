@@ -45,16 +45,26 @@ Inventory is abstracted into four bands (`inv0`–`inv3`). Demand consumes 1/2/3
 
 ## Running the models
 
+### Clone the repository
+
+```bash
+git clone https://github.com/lbaksi/Trust-in-Multi-Agent-Supply-Chains.git
+cd Trust-in-Multi-Agent-Supply-Chains
+```
+
 ### Requirements
 
 - **MCMAS v1.3.0** — available from [https://vas.doc.ic.ac.uk/software/mcmas/](https://vas.doc.ic.ac.uk/software/mcmas/)
 - macOS or Linux (MCMAS is a compiled binary)
+- No other dependencies — each `.ispl` file is self-contained
 
 ### Command
 
 ```bash
-./mcmas -v 2 -u -k "path/to/model.ispl"
+./mcmas -v 2 -u -k "models/Truthful_trust_model.ispl"
 ```
+
+Replace the filename with any of the five models.
 
 Flags:
 - `-v 2` — verbosity level 2 (prints each formula verdict)
