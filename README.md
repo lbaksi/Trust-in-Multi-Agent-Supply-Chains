@@ -72,7 +72,13 @@ Replace `/path/to/mcmas` with the actual location of the MCMAS binary on your sy
 ~/Downloads/mcmas-1.3.0/mcmas -v 2 -u -k "models/Truthful_trust_model.ispl"
 ```
 
-Replace the model filename with any of the five models.
+Replace the model filename with any of the five models:
+
+- `models/Truthful_trust_model.ispl`
+- `models/Deceptive_trust_model.ispl`
+- `models/Withheld_trust_model.ispl`
+- `models/Deceptive_trust_operational_model.ispl`
+- `models/Withheld_trust_operational_model.ispl`
 
 Flags:
 - `-v 2` — verbosity level 2 (prints each formula verdict)
@@ -107,4 +113,3 @@ For the full reference list, see the Analysis Report in `results/Analysis_Report
 ## Licence
 
 This work is part of an MSc thesis. Please contact the author before reusing or redistributing the models.
-
