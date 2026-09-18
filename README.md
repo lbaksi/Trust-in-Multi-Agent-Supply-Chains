@@ -6,7 +6,13 @@ Formal verification of trust properties in a three-tier supply chain using ISPL 
 
 This repository contains the ISPL models developed for a master's thesis examining how communication behaviour — truthful, deceptive, and withheld — affects trust in a multi-agent supply chain. The supply chain has three agents (Retailer, Distributor, Manufacturer) that exchange inventory reports upstream and goods downstream. Trust is formally verified using temporal, epistemic, and strategic (ATLK) logic via the [MCMAS](https://vas.doc.ic.ac.uk/software/mcmas/) model checker.
 
-The core research question is whether trust depends on what agents *intend* or what they *do*. The models formalise trust as report-time accuracy (the received report matches the sender's actual inventory when they sent it), following the ability–knowledge–intention framework from Akintunde et al. (2024).
+The models address three research questions:
+
+1. How can actual trust, understood in terms of ability, knowledge, and intention, be formalised in a tiered supply-chain multi-agent system?
+2. Under what conditions can one supply-chain agent justifiably trust another when communicated information may be truthful, withheld, or deceptive?
+3. How does including intention in the model affect both the meaning and the tractability of trust verification in the supply-chain setting?
+
+Trust is formalised as report-time accuracy (the received report matches the sender's actual inventory when they sent it), following the ability–knowledge–intention framework from Akintunde et al. (2024).
 
 ## Models
 
