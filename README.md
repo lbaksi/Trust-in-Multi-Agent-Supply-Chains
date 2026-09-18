@@ -60,11 +60,19 @@ cd Trust-in-Multi-Agent-Supply-Chains
 
 ### Command
 
+From the cloned repository directory, run MCMAS with the path to the model file:
+
 ```bash
-./mcmas -v 2 -u -k "models/Truthful_trust_model.ispl"
+/path/to/mcmas -v 2 -u -k "models/Truthful_trust_model.ispl"
 ```
 
-Replace the filename with any of the five models.
+Replace `/path/to/mcmas` with the actual location of the MCMAS binary on your system. For example, if you downloaded MCMAS to your Downloads folder on macOS:
+
+```bash
+~/Downloads/mcmas-1.3.0/mcmas -v 2 -u -k "models/Truthful_trust_model.ispl"
+```
+
+Replace the model filename with any of the five models.
 
 Flags:
 - `-v 2` — verbosity level 2 (prints each formula verdict)
