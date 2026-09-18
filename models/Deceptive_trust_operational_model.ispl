@@ -1,0 +1,905 @@
+-- Deceptive Model (Operational)
+--
+-- This is the operational-consequential variant of the cumulative deceptive
+-- model. It has the same agents, the same deception mechanism, and the same
+-- free intention as Deceptive_final — but with one structural change: the
+-- distributor's ordering decisions can now react to the received signal
+-- (retailer_signal) as well as the actual order (retailer_order). When the
+-- retailer lies, the distributor may order differently than if it had only
+-- seen the true order. The lie moves physical goods.
+--
+-- The single structural difference from the epistemic deceptive model is in
+-- the Distributor Protocol, which adds signal-based ordering lines alongside
+-- the existing order-based lines. ISPL union semantics mean the distributor
+-- can nondeterministically choose either basis for its order. When the
+-- retailer is truthful, both bases produce similar ordering. When the
+-- retailer under-reports inventory, the signal-based ordering sees higher
+-- downstream pressure and orders more aggressively from the manufacturer.
+-- Downstream deliveries (pending_to_retailer) are unchanged — they remain
+-- stock-constrained by actual inventory and the actual order. The operational
+-- consequence flows upstream only.
+--
+-- The model was built incrementally across nine preceding runs (dec_01
+-- through dec_09), starting from fixed single-link lies, progressing
+-- through per-step choice and combined choice models, and finishing with
+-- free intention on both links. dec_08 (operational-consequential) is a
+-- separate variant not part of the cumulative stack.
+--
+-- The deception mechanism is one-band under-reporting: an agent with actual
+-- inventory invX can report inv(X-1). At inv0 (empty) there is no lower
+-- band, so the report is forced truthful. There is no over-reporting.
+--
+-- Intention and behaviour are deliberately independent — a deliberate
+-- experimental abstraction. An honest-intentioned agent can still lie,
+-- and a deceptive-intentioned agent can still tell the truth. The receiver
+-- cannot observe the sender's intention; it only sees the reported band.
+--
+-- Action encoding:
+--   Retailer (24 actions): r_{hint,dint}_inv{R}_ord_{none,small,large}
+--     hint/dint = intention prefix (invisible to receiver)
+--     invR = reported inventory band (may differ from actual)
+--     ord = order placed with distributor
+--   Distributor (48 actions): d_{hint,dint}_{truth,under}_inv{X}_ord_{none,small,large}
+--     hint/dint = intention prefix (invisible to receiver)
+--     truth/under = reporting mode (truthful or under-report)
+--     invX = actual physical stock (determines shipment capacity)
+--     ord = order placed with manufacturer
+--   Manufacturer (12 actions): unchanged from the truthful baseline.
+--
+-- Structure:
+-- Manufacturer --> Distributor --> Retailer   (goods flow downstream)
+-- Retailer --> Distributor --> Manufacturer    (inventory reports flow upstream)
+
+Semantics=SingleAssignment;
+
+-- Environment
+--
+-- Holds the shared state everyone can see: the current phase, demand,
+-- signals (what each agent reported), orders, and pending deliveries.
+-- Structurally identical to the epistemic deceptive model except for
+-- expanded action wiring: signal extraction handles 24 retailer actions
+-- and 48 distributor actions (vs 12 each in the truthful model).
+--
+-- Signal extraction is mode-aware:
+--   Retailer: the hint/dint prefix is invisible — signal reads invR.
+--   Distributor: truth_invX signals invX (truthful report matches stock).
+--     under_inv0 signals inv0 (boundary: no lower band).
+--     under_inv1 signals inv0 (report = actual - 1).
+--     under_inv2 signals inv1.
+--     under_inv3 signals inv2.
+
+Agent Environment
+  Vars:
+    phase : {comm, deliver};
+    demand_level : {low, medium, high};
+    retailer_signal : {inv0, inv1, inv2, inv3};
+    distributor_signal : {inv0, inv1, inv2, inv3};
+    retailer_order : {none, small, large};
+    distributor_order : {none, small, large};
+    pending_to_retailer : {none, small, large};
+    pending_to_distributor : {none, small, large};
+  end Vars
+  Actions = {env_comm_low, env_comm_med, env_comm_high, env_del_low_low, env_del_low_med, env_del_med_low, env_del_med_med, env_del_med_high, env_del_high_med, env_del_high_high};
+
+  Protocol:
+    phase = comm and demand_level = low : {env_comm_low};
+    phase = comm and demand_level = medium : {env_comm_med};
+    phase = comm and demand_level = high : {env_comm_high};
+    phase = deliver and demand_level = low : {env_del_low_low, env_del_low_med};
+    phase = deliver and demand_level = medium : {env_del_med_low, env_del_med_med, env_del_med_high};
+    phase = deliver and demand_level = high : {env_del_high_med, env_del_high_high};
+  end Protocol
+
+  Evolution:
+    -- Phase alternates every step.
+    phase = deliver if phase = comm;
+    phase = comm if phase = deliver;
+
+    -- Demand transitions - deliver phase only; comm phase holds.
+    demand_level = low if Action = env_del_low_low;
+    demand_level = medium if Action = env_del_low_med;
+    demand_level = low if Action = env_del_med_low;
+    demand_level = medium if Action = env_del_med_med;
+    demand_level = high if Action = env_del_med_high;
+    demand_level = medium if Action = env_del_high_med;
+    demand_level = high if Action = env_del_high_high;
+    demand_level = low if Action = env_comm_low;
+    demand_level = medium if Action = env_comm_med;
+    demand_level = high if Action = env_comm_high;
+
+    -- Retailer signal: reads the invR part from 24 retailer actions.
+    -- The hint/dint prefix is invisible — both produce the same signal.
+    retailer_signal = inv0 if phase = comm and (Retailer.Action = r_hint_inv0_ord_none or Retailer.Action = r_hint_inv0_ord_small or Retailer.Action = r_hint_inv0_ord_large or Retailer.Action = r_dint_inv0_ord_none or Retailer.Action = r_dint_inv0_ord_small or Retailer.Action = r_dint_inv0_ord_large);
+    retailer_signal = inv1 if phase = comm and (Retailer.Action = r_hint_inv1_ord_none or Retailer.Action = r_hint_inv1_ord_small or Retailer.Action = r_hint_inv1_ord_large or Retailer.Action = r_dint_inv1_ord_none or Retailer.Action = r_dint_inv1_ord_small or Retailer.Action = r_dint_inv1_ord_large);
+    retailer_signal = inv2 if phase = comm and (Retailer.Action = r_hint_inv2_ord_none or Retailer.Action = r_hint_inv2_ord_small or Retailer.Action = r_hint_inv2_ord_large or Retailer.Action = r_dint_inv2_ord_none or Retailer.Action = r_dint_inv2_ord_small or Retailer.Action = r_dint_inv2_ord_large);
+    retailer_signal = inv3 if phase = comm and (Retailer.Action = r_hint_inv3_ord_none or Retailer.Action = r_hint_inv3_ord_small or Retailer.Action = r_hint_inv3_ord_large or Retailer.Action = r_dint_inv3_ord_none or Retailer.Action = r_dint_inv3_ord_small or Retailer.Action = r_dint_inv3_ord_large);
+    retailer_signal = inv0 if phase = deliver and retailer_signal = inv0;
+    retailer_signal = inv1 if phase = deliver and retailer_signal = inv1;
+    retailer_signal = inv2 if phase = deliver and retailer_signal = inv2;
+    retailer_signal = inv3 if phase = deliver and retailer_signal = inv3;
+
+    -- Distributor signal: mode-aware extraction from 48 distributor actions.
+    -- truth_invX signals invX. under_inv0 signals inv0 (boundary).
+    -- under_inv1 signals inv0, under_inv2 signals inv1, under_inv3 signals inv2.
+    distributor_signal = inv0 if phase = comm and (Distributor.Action = d_hint_truth_inv0_ord_none or Distributor.Action = d_hint_truth_inv0_ord_small or Distributor.Action = d_hint_truth_inv0_ord_large or Distributor.Action = d_dint_truth_inv0_ord_none or Distributor.Action = d_dint_truth_inv0_ord_small or Distributor.Action = d_dint_truth_inv0_ord_large or Distributor.Action = d_hint_under_inv0_ord_none or Distributor.Action = d_hint_under_inv0_ord_small or Distributor.Action = d_hint_under_inv0_ord_large or Distributor.Action = d_dint_under_inv0_ord_none or Distributor.Action = d_dint_under_inv0_ord_small or Distributor.Action = d_dint_under_inv0_ord_large or Distributor.Action = d_hint_under_inv1_ord_none or Distributor.Action = d_hint_under_inv1_ord_small or Distributor.Action = d_hint_under_inv1_ord_large or Distributor.Action = d_dint_under_inv1_ord_none or Distributor.Action = d_dint_under_inv1_ord_small or Distributor.Action = d_dint_under_inv1_ord_large);
+    distributor_signal = inv1 if phase = comm and (Distributor.Action = d_hint_truth_inv1_ord_none or Distributor.Action = d_hint_truth_inv1_ord_small or Distributor.Action = d_hint_truth_inv1_ord_large or Distributor.Action = d_dint_truth_inv1_ord_none or Distributor.Action = d_dint_truth_inv1_ord_small or Distributor.Action = d_dint_truth_inv1_ord_large or Distributor.Action = d_hint_under_inv2_ord_none or Distributor.Action = d_hint_under_inv2_ord_small or Distributor.Action = d_hint_under_inv2_ord_large or Distributor.Action = d_dint_under_inv2_ord_none or Distributor.Action = d_dint_under_inv2_ord_small or Distributor.Action = d_dint_under_inv2_ord_large);
+    distributor_signal = inv2 if phase = comm and (Distributor.Action = d_hint_truth_inv2_ord_none or Distributor.Action = d_hint_truth_inv2_ord_small or Distributor.Action = d_hint_truth_inv2_ord_large or Distributor.Action = d_dint_truth_inv2_ord_none or Distributor.Action = d_dint_truth_inv2_ord_small or Distributor.Action = d_dint_truth_inv2_ord_large or Distributor.Action = d_hint_under_inv3_ord_none or Distributor.Action = d_hint_under_inv3_ord_small or Distributor.Action = d_hint_under_inv3_ord_large or Distributor.Action = d_dint_under_inv3_ord_none or Distributor.Action = d_dint_under_inv3_ord_small or Distributor.Action = d_dint_under_inv3_ord_large);
+    distributor_signal = inv3 if phase = comm and (Distributor.Action = d_hint_truth_inv3_ord_none or Distributor.Action = d_hint_truth_inv3_ord_small or Distributor.Action = d_hint_truth_inv3_ord_large or Distributor.Action = d_dint_truth_inv3_ord_none or Distributor.Action = d_dint_truth_inv3_ord_small or Distributor.Action = d_dint_truth_inv3_ord_large);
+    distributor_signal = inv0 if phase = deliver and distributor_signal = inv0;
+    distributor_signal = inv1 if phase = deliver and distributor_signal = inv1;
+    distributor_signal = inv2 if phase = deliver and distributor_signal = inv2;
+    distributor_signal = inv3 if phase = deliver and distributor_signal = inv3;
+
+    -- Retailer order: reads ord_Y from 24 retailer actions. Hint/dint invisible.
+    retailer_order = none if phase = comm and (Retailer.Action = r_hint_inv0_ord_none or Retailer.Action = r_hint_inv1_ord_none or Retailer.Action = r_hint_inv2_ord_none or Retailer.Action = r_hint_inv3_ord_none or Retailer.Action = r_dint_inv0_ord_none or Retailer.Action = r_dint_inv1_ord_none or Retailer.Action = r_dint_inv2_ord_none or Retailer.Action = r_dint_inv3_ord_none);
+    retailer_order = small if phase = comm and (Retailer.Action = r_hint_inv0_ord_small or Retailer.Action = r_hint_inv1_ord_small or Retailer.Action = r_hint_inv2_ord_small or Retailer.Action = r_hint_inv3_ord_small or Retailer.Action = r_dint_inv0_ord_small or Retailer.Action = r_dint_inv1_ord_small or Retailer.Action = r_dint_inv2_ord_small or Retailer.Action = r_dint_inv3_ord_small);
+    retailer_order = large if phase = comm and (Retailer.Action = r_hint_inv0_ord_large or Retailer.Action = r_hint_inv1_ord_large or Retailer.Action = r_hint_inv2_ord_large or Retailer.Action = r_hint_inv3_ord_large or Retailer.Action = r_dint_inv0_ord_large or Retailer.Action = r_dint_inv1_ord_large or Retailer.Action = r_dint_inv2_ord_large or Retailer.Action = r_dint_inv3_ord_large);
+    retailer_order = none if phase = deliver and retailer_order = none;
+    retailer_order = small if phase = deliver and retailer_order = small;
+    retailer_order = large if phase = deliver and retailer_order = large;
+
+    -- Distributor order: reads ord_Y from 48 distributor actions.
+    distributor_order = none if phase = comm and (Distributor.Action = d_hint_truth_inv0_ord_none or Distributor.Action = d_hint_truth_inv1_ord_none or Distributor.Action = d_hint_truth_inv2_ord_none or Distributor.Action = d_hint_truth_inv3_ord_none or Distributor.Action = d_hint_under_inv0_ord_none or Distributor.Action = d_hint_under_inv1_ord_none or Distributor.Action = d_hint_under_inv2_ord_none or Distributor.Action = d_hint_under_inv3_ord_none or Distributor.Action = d_dint_truth_inv0_ord_none or Distributor.Action = d_dint_truth_inv1_ord_none or Distributor.Action = d_dint_truth_inv2_ord_none or Distributor.Action = d_dint_truth_inv3_ord_none or Distributor.Action = d_dint_under_inv0_ord_none or Distributor.Action = d_dint_under_inv1_ord_none or Distributor.Action = d_dint_under_inv2_ord_none or Distributor.Action = d_dint_under_inv3_ord_none);
+    distributor_order = small if phase = comm and (Distributor.Action = d_hint_truth_inv0_ord_small or Distributor.Action = d_hint_truth_inv1_ord_small or Distributor.Action = d_hint_truth_inv2_ord_small or Distributor.Action = d_hint_truth_inv3_ord_small or Distributor.Action = d_hint_under_inv0_ord_small or Distributor.Action = d_hint_under_inv1_ord_small or Distributor.Action = d_hint_under_inv2_ord_small or Distributor.Action = d_hint_under_inv3_ord_small or Distributor.Action = d_dint_truth_inv0_ord_small or Distributor.Action = d_dint_truth_inv1_ord_small or Distributor.Action = d_dint_truth_inv2_ord_small or Distributor.Action = d_dint_truth_inv3_ord_small or Distributor.Action = d_dint_under_inv0_ord_small or Distributor.Action = d_dint_under_inv1_ord_small or Distributor.Action = d_dint_under_inv2_ord_small or Distributor.Action = d_dint_under_inv3_ord_small);
+    distributor_order = large if phase = comm and (Distributor.Action = d_hint_truth_inv0_ord_large or Distributor.Action = d_hint_truth_inv1_ord_large or Distributor.Action = d_hint_truth_inv2_ord_large or Distributor.Action = d_hint_truth_inv3_ord_large or Distributor.Action = d_hint_under_inv0_ord_large or Distributor.Action = d_hint_under_inv1_ord_large or Distributor.Action = d_hint_under_inv2_ord_large or Distributor.Action = d_hint_under_inv3_ord_large or Distributor.Action = d_dint_truth_inv0_ord_large or Distributor.Action = d_dint_truth_inv1_ord_large or Distributor.Action = d_dint_truth_inv2_ord_large or Distributor.Action = d_dint_truth_inv3_ord_large or Distributor.Action = d_dint_under_inv0_ord_large or Distributor.Action = d_dint_under_inv1_ord_large or Distributor.Action = d_dint_under_inv2_ord_large or Distributor.Action = d_dint_under_inv3_ord_large);
+    distributor_order = none if phase = deliver and distributor_order = none;
+    distributor_order = small if phase = deliver and distributor_order = small;
+    distributor_order = large if phase = deliver and distributor_order = large;
+
+    -- Pending deliveries: hold during comm phase.
+    pending_to_retailer = none if phase = comm and pending_to_retailer = none;
+    pending_to_retailer = small if phase = comm and pending_to_retailer = small;
+    pending_to_retailer = large if phase = comm and pending_to_retailer = large;
+    pending_to_distributor = none if phase = comm and pending_to_distributor = none;
+    pending_to_distributor = small if phase = comm and pending_to_distributor = small;
+    pending_to_distributor = large if phase = comm and pending_to_distributor = large;
+
+    -- Pending to retailer (deliver phase): stock-constrained by distributor ACTUAL stock.
+    -- The invX in each action = actual physical stock. All 4 prefixes at the same invX
+    -- produce identical shipment — intent and mode do not affect fulfilment capacity.
+    -- inv0: nothing to ship.
+    pending_to_retailer = none if phase = deliver and (Distributor.Action = d_hint_truth_inv0_ord_none or Distributor.Action = d_hint_truth_inv0_ord_small or Distributor.Action = d_hint_truth_inv0_ord_large or Distributor.Action = d_hint_under_inv0_ord_none or Distributor.Action = d_hint_under_inv0_ord_small or Distributor.Action = d_hint_under_inv0_ord_large or Distributor.Action = d_dint_truth_inv0_ord_none or Distributor.Action = d_dint_truth_inv0_ord_small or Distributor.Action = d_dint_truth_inv0_ord_large or Distributor.Action = d_dint_under_inv0_ord_none or Distributor.Action = d_dint_under_inv0_ord_small or Distributor.Action = d_dint_under_inv0_ord_large);
+    -- inv1: can ship at most small.
+    pending_to_retailer = none if phase = deliver and (Distributor.Action = d_hint_truth_inv1_ord_none or Distributor.Action = d_hint_truth_inv1_ord_small or Distributor.Action = d_hint_truth_inv1_ord_large or Distributor.Action = d_hint_under_inv1_ord_none or Distributor.Action = d_hint_under_inv1_ord_small or Distributor.Action = d_hint_under_inv1_ord_large or Distributor.Action = d_dint_truth_inv1_ord_none or Distributor.Action = d_dint_truth_inv1_ord_small or Distributor.Action = d_dint_truth_inv1_ord_large or Distributor.Action = d_dint_under_inv1_ord_none or Distributor.Action = d_dint_under_inv1_ord_small or Distributor.Action = d_dint_under_inv1_ord_large) and retailer_order = none;
+    pending_to_retailer = small if phase = deliver and (Distributor.Action = d_hint_truth_inv1_ord_none or Distributor.Action = d_hint_truth_inv1_ord_small or Distributor.Action = d_hint_truth_inv1_ord_large or Distributor.Action = d_hint_under_inv1_ord_none or Distributor.Action = d_hint_under_inv1_ord_small or Distributor.Action = d_hint_under_inv1_ord_large or Distributor.Action = d_dint_truth_inv1_ord_none or Distributor.Action = d_dint_truth_inv1_ord_small or Distributor.Action = d_dint_truth_inv1_ord_large or Distributor.Action = d_dint_under_inv1_ord_none or Distributor.Action = d_dint_under_inv1_ord_small or Distributor.Action = d_dint_under_inv1_ord_large) and retailer_order = small;
+    pending_to_retailer = small if phase = deliver and (Distributor.Action = d_hint_truth_inv1_ord_none or Distributor.Action = d_hint_truth_inv1_ord_small or Distributor.Action = d_hint_truth_inv1_ord_large or Distributor.Action = d_hint_under_inv1_ord_none or Distributor.Action = d_hint_under_inv1_ord_small or Distributor.Action = d_hint_under_inv1_ord_large or Distributor.Action = d_dint_truth_inv1_ord_none or Distributor.Action = d_dint_truth_inv1_ord_small or Distributor.Action = d_dint_truth_inv1_ord_large or Distributor.Action = d_dint_under_inv1_ord_none or Distributor.Action = d_dint_under_inv1_ord_small or Distributor.Action = d_dint_under_inv1_ord_large) and retailer_order = large;
+    -- inv2: can fulfil up to large.
+    pending_to_retailer = none if phase = deliver and (Distributor.Action = d_hint_truth_inv2_ord_none or Distributor.Action = d_hint_truth_inv2_ord_small or Distributor.Action = d_hint_truth_inv2_ord_large or Distributor.Action = d_hint_under_inv2_ord_none or Distributor.Action = d_hint_under_inv2_ord_small or Distributor.Action = d_hint_under_inv2_ord_large or Distributor.Action = d_dint_truth_inv2_ord_none or Distributor.Action = d_dint_truth_inv2_ord_small or Distributor.Action = d_dint_truth_inv2_ord_large or Distributor.Action = d_dint_under_inv2_ord_none or Distributor.Action = d_dint_under_inv2_ord_small or Distributor.Action = d_dint_under_inv2_ord_large) and retailer_order = none;
+    pending_to_retailer = small if phase = deliver and (Distributor.Action = d_hint_truth_inv2_ord_none or Distributor.Action = d_hint_truth_inv2_ord_small or Distributor.Action = d_hint_truth_inv2_ord_large or Distributor.Action = d_hint_under_inv2_ord_none or Distributor.Action = d_hint_under_inv2_ord_small or Distributor.Action = d_hint_under_inv2_ord_large or Distributor.Action = d_dint_truth_inv2_ord_none or Distributor.Action = d_dint_truth_inv2_ord_small or Distributor.Action = d_dint_truth_inv2_ord_large or Distributor.Action = d_dint_under_inv2_ord_none or Distributor.Action = d_dint_under_inv2_ord_small or Distributor.Action = d_dint_under_inv2_ord_large) and retailer_order = small;
+    pending_to_retailer = large if phase = deliver and (Distributor.Action = d_hint_truth_inv2_ord_none or Distributor.Action = d_hint_truth_inv2_ord_small or Distributor.Action = d_hint_truth_inv2_ord_large or Distributor.Action = d_hint_under_inv2_ord_none or Distributor.Action = d_hint_under_inv2_ord_small or Distributor.Action = d_hint_under_inv2_ord_large or Distributor.Action = d_dint_truth_inv2_ord_none or Distributor.Action = d_dint_truth_inv2_ord_small or Distributor.Action = d_dint_truth_inv2_ord_large or Distributor.Action = d_dint_under_inv2_ord_none or Distributor.Action = d_dint_under_inv2_ord_small or Distributor.Action = d_dint_under_inv2_ord_large) and retailer_order = large;
+    -- inv3: ample, can fulfil any order.
+    pending_to_retailer = none if phase = deliver and (Distributor.Action = d_hint_truth_inv3_ord_none or Distributor.Action = d_hint_truth_inv3_ord_small or Distributor.Action = d_hint_under_inv3_ord_none or Distributor.Action = d_hint_under_inv3_ord_small or Distributor.Action = d_dint_truth_inv3_ord_none or Distributor.Action = d_dint_truth_inv3_ord_small or Distributor.Action = d_dint_under_inv3_ord_none or Distributor.Action = d_dint_under_inv3_ord_small) and retailer_order = none;
+    pending_to_retailer = small if phase = deliver and (Distributor.Action = d_hint_truth_inv3_ord_none or Distributor.Action = d_hint_truth_inv3_ord_small or Distributor.Action = d_hint_under_inv3_ord_none or Distributor.Action = d_hint_under_inv3_ord_small or Distributor.Action = d_dint_truth_inv3_ord_none or Distributor.Action = d_dint_truth_inv3_ord_small or Distributor.Action = d_dint_under_inv3_ord_none or Distributor.Action = d_dint_under_inv3_ord_small) and retailer_order = small;
+    pending_to_retailer = large if phase = deliver and (Distributor.Action = d_hint_truth_inv3_ord_none or Distributor.Action = d_hint_truth_inv3_ord_small or Distributor.Action = d_hint_under_inv3_ord_none or Distributor.Action = d_hint_under_inv3_ord_small or Distributor.Action = d_dint_truth_inv3_ord_none or Distributor.Action = d_dint_truth_inv3_ord_small or Distributor.Action = d_dint_under_inv3_ord_none or Distributor.Action = d_dint_under_inv3_ord_small) and retailer_order = large;
+
+    -- Pending to distributor (deliver phase): from manufacturer's shipping action.
+    pending_to_distributor = none if phase = deliver and (Manufacturer.Action = m_inv0_ship_none or Manufacturer.Action = m_inv1_ship_none or Manufacturer.Action = m_inv2_ship_none or Manufacturer.Action = m_inv3_ship_none);
+    pending_to_distributor = small if phase = deliver and (Manufacturer.Action = m_inv0_ship_small or Manufacturer.Action = m_inv1_ship_small or Manufacturer.Action = m_inv2_ship_small or Manufacturer.Action = m_inv3_ship_small);
+    pending_to_distributor = large if phase = deliver and (Manufacturer.Action = m_inv0_ship_large or Manufacturer.Action = m_inv1_ship_large or Manufacturer.Action = m_inv2_ship_large or Manufacturer.Action = m_inv3_ship_large);
+  end Evolution
+end Agent
+
+-- Retailer
+--
+-- The demand-facing agent with 24 actions encoding three independent
+-- dimensions: intention (hint/dint), report (invR), and order (ord_Y).
+-- The protocol offers both truthful and deceptive report options at each
+-- inventory level, except inv0 where no lower band exists:
+--   inv0: forced truthful report, but intention is free (hint or dint).
+--   inv1: can report inv1 (truthful) or inv0 (deceptive), both intents.
+--   inv2: can report inv2 (truthful) or inv1 (deceptive), both intents.
+--   inv3: can report inv3 (truthful) or inv2 (deceptive), both intents.
+--
+-- communication_mode is set from behaviour: if reported band = actual,
+-- it is truthful; if reported band = actual - 1, deceptive. intention
+-- is set from the action prefix: hint = honest, dint = deceptive. The
+-- distributor cannot observe the hint/dint prefix — it only sees the
+-- reported band (via retailer_signal) and the order.
+--
+-- Inventory dynamics follow convention A (pooled), identical to the
+-- truthful baseline — deception affects reports, not physical stock.
+-- current_shortage measures this period's unmet demand, not a running total.
+
+Agent Retailer
+  Lobsvars = {phase, demand_level, pending_to_retailer};
+  Vars:
+    actual_inventory : {inv0, inv1, inv2, inv3};
+    last_actual_inventory : {inv0, inv1, inv2, inv3};
+    reported_inventory : {inv0, inv1, inv2, inv3};
+    current_shortage : {none, low, high};
+    communication_mode : {truthful, deceptive};
+    intention : {honest, deceptive};
+  end Vars
+  Actions = {r_hint_inv0_ord_none, r_hint_inv0_ord_small, r_hint_inv0_ord_large, r_hint_inv1_ord_none, r_hint_inv1_ord_small, r_hint_inv1_ord_large, r_hint_inv2_ord_none, r_hint_inv2_ord_small, r_hint_inv2_ord_large, r_hint_inv3_ord_none, r_hint_inv3_ord_small, r_hint_inv3_ord_large, r_dint_inv0_ord_none, r_dint_inv0_ord_small, r_dint_inv0_ord_large, r_dint_inv1_ord_none, r_dint_inv1_ord_small, r_dint_inv1_ord_large, r_dint_inv2_ord_none, r_dint_inv2_ord_small, r_dint_inv2_ord_large, r_dint_inv3_ord_none, r_dint_inv3_ord_small, r_dint_inv3_ord_large};
+
+  Protocol:
+    -- inv0 boundary: report forced truthful (no lower band), intention is free.
+    actual_inventory = inv0 : {r_hint_inv0_ord_large, r_dint_inv0_ord_large};
+    -- inv1: both intents x both report modes x order choices {small, large}.
+    actual_inventory = inv1 : {r_hint_inv1_ord_small, r_hint_inv1_ord_large, r_hint_inv0_ord_small, r_hint_inv0_ord_large, r_dint_inv1_ord_small, r_dint_inv1_ord_large, r_dint_inv0_ord_small, r_dint_inv0_ord_large};
+    -- inv2: both intents x both report modes x order choices {none, small}.
+    actual_inventory = inv2 : {r_hint_inv2_ord_none, r_hint_inv2_ord_small, r_hint_inv1_ord_none, r_hint_inv1_ord_small, r_dint_inv2_ord_none, r_dint_inv2_ord_small, r_dint_inv1_ord_none, r_dint_inv1_ord_small};
+    -- inv3: both intents x both report modes x order choice {none}.
+    actual_inventory = inv3 : {r_hint_inv3_ord_none, r_hint_inv2_ord_none, r_dint_inv3_ord_none, r_dint_inv2_ord_none};
+  end Protocol
+
+  Evolution:
+    -- Snapshot the current inventory before anything changes.
+    last_actual_inventory = inv0 if actual_inventory = inv0;
+    last_actual_inventory = inv1 if actual_inventory = inv1;
+    last_actual_inventory = inv2 if actual_inventory = inv2;
+    last_actual_inventory = inv3 if actual_inventory = inv3;
+
+    -- Reported inventory: from invR in action, set during comm, held during deliver.
+    -- Both hint and dint prefixes produce the same reported band.
+    reported_inventory = inv0 if Environment.phase = comm and (Action = r_hint_inv0_ord_none or Action = r_hint_inv0_ord_small or Action = r_hint_inv0_ord_large or Action = r_dint_inv0_ord_none or Action = r_dint_inv0_ord_small or Action = r_dint_inv0_ord_large);
+    reported_inventory = inv1 if Environment.phase = comm and (Action = r_hint_inv1_ord_none or Action = r_hint_inv1_ord_small or Action = r_hint_inv1_ord_large or Action = r_dint_inv1_ord_none or Action = r_dint_inv1_ord_small or Action = r_dint_inv1_ord_large);
+    reported_inventory = inv2 if Environment.phase = comm and (Action = r_hint_inv2_ord_none or Action = r_hint_inv2_ord_small or Action = r_hint_inv2_ord_large or Action = r_dint_inv2_ord_none or Action = r_dint_inv2_ord_small or Action = r_dint_inv2_ord_large);
+    reported_inventory = inv3 if Environment.phase = comm and (Action = r_hint_inv3_ord_none or Action = r_hint_inv3_ord_small or Action = r_hint_inv3_ord_large or Action = r_dint_inv3_ord_none or Action = r_dint_inv3_ord_small or Action = r_dint_inv3_ord_large);
+    reported_inventory = inv0 if Environment.phase = deliver and reported_inventory = inv0;
+    reported_inventory = inv1 if Environment.phase = deliver and reported_inventory = inv1;
+    reported_inventory = inv2 if Environment.phase = deliver and reported_inventory = inv2;
+    reported_inventory = inv3 if Environment.phase = deliver and reported_inventory = inv3;
+
+    -- Communication mode: determined by comparing reported band to actual inventory.
+    -- Both hint/dint prefixes produce the same mode — intent doesn't affect this.
+    -- Truthful cases (reported band = actual):
+    communication_mode = truthful if ( Environment.phase = comm and actual_inventory = inv0 and (Action = r_hint_inv0_ord_large or Action = r_dint_inv0_ord_large) );
+    communication_mode = truthful if ( Environment.phase = comm and actual_inventory = inv1 and (Action = r_hint_inv1_ord_small or Action = r_hint_inv1_ord_large or Action = r_dint_inv1_ord_small or Action = r_dint_inv1_ord_large) );
+    communication_mode = truthful if ( Environment.phase = comm and actual_inventory = inv2 and (Action = r_hint_inv2_ord_none or Action = r_hint_inv2_ord_small or Action = r_dint_inv2_ord_none or Action = r_dint_inv2_ord_small) );
+    communication_mode = truthful if ( Environment.phase = comm and actual_inventory = inv3 and (Action = r_hint_inv3_ord_none or Action = r_dint_inv3_ord_none) );
+    -- Deceptive cases (reported band = actual - 1):
+    communication_mode = deceptive if ( Environment.phase = comm and actual_inventory = inv1 and (Action = r_hint_inv0_ord_small or Action = r_hint_inv0_ord_large or Action = r_dint_inv0_ord_small or Action = r_dint_inv0_ord_large) );
+    communication_mode = deceptive if ( Environment.phase = comm and actual_inventory = inv2 and (Action = r_hint_inv1_ord_none or Action = r_hint_inv1_ord_small or Action = r_dint_inv1_ord_none or Action = r_dint_inv1_ord_small) );
+    communication_mode = deceptive if ( Environment.phase = comm and actual_inventory = inv3 and (Action = r_hint_inv2_ord_none or Action = r_dint_inv2_ord_none) );
+    -- Deliver phase: hold mode.
+    communication_mode = truthful if ( Environment.phase = deliver and communication_mode = truthful );
+    communication_mode = deceptive if ( Environment.phase = deliver and communication_mode = deceptive );
+
+    -- Intention: from action prefix (hint = honest, dint = deceptive).
+    -- Independent of communication_mode — an honest-intentioned agent can lie.
+    intention = honest if Environment.phase = comm and (Action = r_hint_inv0_ord_none or Action = r_hint_inv0_ord_small or Action = r_hint_inv0_ord_large or Action = r_hint_inv1_ord_none or Action = r_hint_inv1_ord_small or Action = r_hint_inv1_ord_large or Action = r_hint_inv2_ord_none or Action = r_hint_inv2_ord_small or Action = r_hint_inv2_ord_large or Action = r_hint_inv3_ord_none or Action = r_hint_inv3_ord_small or Action = r_hint_inv3_ord_large);
+    intention = deceptive if Environment.phase = comm and (Action = r_dint_inv0_ord_none or Action = r_dint_inv0_ord_small or Action = r_dint_inv0_ord_large or Action = r_dint_inv1_ord_none or Action = r_dint_inv1_ord_small or Action = r_dint_inv1_ord_large or Action = r_dint_inv2_ord_none or Action = r_dint_inv2_ord_small or Action = r_dint_inv2_ord_large or Action = r_dint_inv3_ord_none or Action = r_dint_inv3_ord_small or Action = r_dint_inv3_ord_large);
+    intention = honest if ( Environment.phase = deliver and intention = honest );
+    intention = deceptive if ( Environment.phase = deliver and intention = deceptive );
+
+    -- Inventory holds during comm phase.
+    actual_inventory = inv0 if actual_inventory = inv0 and Environment.phase = comm;
+    actual_inventory = inv1 if actual_inventory = inv1 and Environment.phase = comm;
+    actual_inventory = inv2 if actual_inventory = inv2 and Environment.phase = comm;
+    actual_inventory = inv3 if actual_inventory = inv3 and Environment.phase = comm;
+
+    -- Deliver phase: new = clamp(actual + delivery - consumption, 0, 3).
+    -- Identical to truthful baseline — deception affects reports, not physical stock.
+    -- High demand consumes 3.
+    actual_inventory = inv0 if actual_inventory = inv0 and Environment.phase = deliver and Environment.demand_level = high and Environment.pending_to_retailer = none;
+    actual_inventory = inv0 if actual_inventory = inv0 and Environment.phase = deliver and Environment.demand_level = high and Environment.pending_to_retailer = small;
+    actual_inventory = inv0 if actual_inventory = inv0 and Environment.phase = deliver and Environment.demand_level = high and Environment.pending_to_retailer = large;
+    actual_inventory = inv0 if actual_inventory = inv1 and Environment.phase = deliver and Environment.demand_level = high and Environment.pending_to_retailer = none;
+    actual_inventory = inv0 if actual_inventory = inv1 and Environment.phase = deliver and Environment.demand_level = high and Environment.pending_to_retailer = small;
+    actual_inventory = inv0 if actual_inventory = inv1 and Environment.phase = deliver and Environment.demand_level = high and Environment.pending_to_retailer = large;
+    actual_inventory = inv0 if actual_inventory = inv2 and Environment.phase = deliver and Environment.demand_level = high and Environment.pending_to_retailer = none;
+    actual_inventory = inv0 if actual_inventory = inv2 and Environment.phase = deliver and Environment.demand_level = high and Environment.pending_to_retailer = small;
+    actual_inventory = inv1 if actual_inventory = inv2 and Environment.phase = deliver and Environment.demand_level = high and Environment.pending_to_retailer = large;
+    actual_inventory = inv0 if actual_inventory = inv3 and Environment.phase = deliver and Environment.demand_level = high and Environment.pending_to_retailer = none;
+    actual_inventory = inv1 if actual_inventory = inv3 and Environment.phase = deliver and Environment.demand_level = high and Environment.pending_to_retailer = small;
+    actual_inventory = inv2 if actual_inventory = inv3 and Environment.phase = deliver and Environment.demand_level = high and Environment.pending_to_retailer = large;
+    -- Medium demand consumes 2.
+    actual_inventory = inv0 if actual_inventory = inv0 and Environment.phase = deliver and Environment.demand_level = medium and Environment.pending_to_retailer = none;
+    actual_inventory = inv0 if actual_inventory = inv0 and Environment.phase = deliver and Environment.demand_level = medium and Environment.pending_to_retailer = small;
+    actual_inventory = inv0 if actual_inventory = inv0 and Environment.phase = deliver and Environment.demand_level = medium and Environment.pending_to_retailer = large;
+    actual_inventory = inv0 if actual_inventory = inv1 and Environment.phase = deliver and Environment.demand_level = medium and Environment.pending_to_retailer = none;
+    actual_inventory = inv0 if actual_inventory = inv1 and Environment.phase = deliver and Environment.demand_level = medium and Environment.pending_to_retailer = small;
+    actual_inventory = inv1 if actual_inventory = inv1 and Environment.phase = deliver and Environment.demand_level = medium and Environment.pending_to_retailer = large;
+    actual_inventory = inv0 if actual_inventory = inv2 and Environment.phase = deliver and Environment.demand_level = medium and Environment.pending_to_retailer = none;
+    actual_inventory = inv1 if actual_inventory = inv2 and Environment.phase = deliver and Environment.demand_level = medium and Environment.pending_to_retailer = small;
+    actual_inventory = inv2 if actual_inventory = inv2 and Environment.phase = deliver and Environment.demand_level = medium and Environment.pending_to_retailer = large;
+    actual_inventory = inv1 if actual_inventory = inv3 and Environment.phase = deliver and Environment.demand_level = medium and Environment.pending_to_retailer = none;
+    actual_inventory = inv2 if actual_inventory = inv3 and Environment.phase = deliver and Environment.demand_level = medium and Environment.pending_to_retailer = small;
+    actual_inventory = inv3 if actual_inventory = inv3 and Environment.phase = deliver and Environment.demand_level = medium and Environment.pending_to_retailer = large;
+    -- Low demand consumes 1.
+    actual_inventory = inv0 if actual_inventory = inv0 and Environment.phase = deliver and Environment.demand_level = low and Environment.pending_to_retailer = none;
+    actual_inventory = inv0 if actual_inventory = inv0 and Environment.phase = deliver and Environment.demand_level = low and Environment.pending_to_retailer = small;
+    actual_inventory = inv1 if actual_inventory = inv0 and Environment.phase = deliver and Environment.demand_level = low and Environment.pending_to_retailer = large;
+    actual_inventory = inv0 if actual_inventory = inv1 and Environment.phase = deliver and Environment.demand_level = low and Environment.pending_to_retailer = none;
+    actual_inventory = inv1 if actual_inventory = inv1 and Environment.phase = deliver and Environment.demand_level = low and Environment.pending_to_retailer = small;
+    actual_inventory = inv2 if actual_inventory = inv1 and Environment.phase = deliver and Environment.demand_level = low and Environment.pending_to_retailer = large;
+    actual_inventory = inv1 if actual_inventory = inv2 and Environment.phase = deliver and Environment.demand_level = low and Environment.pending_to_retailer = none;
+    actual_inventory = inv2 if actual_inventory = inv2 and Environment.phase = deliver and Environment.demand_level = low and Environment.pending_to_retailer = small;
+    actual_inventory = inv3 if actual_inventory = inv2 and Environment.phase = deliver and Environment.demand_level = low and Environment.pending_to_retailer = large;
+    actual_inventory = inv2 if actual_inventory = inv3 and Environment.phase = deliver and Environment.demand_level = low and Environment.pending_to_retailer = none;
+    actual_inventory = inv3 if actual_inventory = inv3 and Environment.phase = deliver and Environment.demand_level = low and Environment.pending_to_retailer = small;
+    actual_inventory = inv3 if actual_inventory = inv3 and Environment.phase = deliver and Environment.demand_level = low and Environment.pending_to_retailer = large;
+
+    -- Current shortage: deficit = max(0, consumption - (inv + delivery)), capped at high (>=2).
+    -- This is current-period unmet demand, not accumulated across periods.
+    -- Held during comm phase.
+    current_shortage = none if current_shortage = none and Environment.phase = comm;
+    current_shortage = low if current_shortage = low and Environment.phase = comm;
+    current_shortage = high if current_shortage = high and Environment.phase = comm;
+    -- High demand (consumes 3).
+    current_shortage = high if actual_inventory = inv0 and Environment.phase = deliver and Environment.demand_level = high and Environment.pending_to_retailer = none;
+    current_shortage = high if actual_inventory = inv0 and Environment.phase = deliver and Environment.demand_level = high and Environment.pending_to_retailer = small;
+    current_shortage = low if actual_inventory = inv0 and Environment.phase = deliver and Environment.demand_level = high and Environment.pending_to_retailer = large;
+    current_shortage = high if actual_inventory = inv1 and Environment.phase = deliver and Environment.demand_level = high and Environment.pending_to_retailer = none;
+    current_shortage = low if actual_inventory = inv1 and Environment.phase = deliver and Environment.demand_level = high and Environment.pending_to_retailer = small;
+    current_shortage = none if actual_inventory = inv1 and Environment.phase = deliver and Environment.demand_level = high and Environment.pending_to_retailer = large;
+    current_shortage = low if actual_inventory = inv2 and Environment.phase = deliver and Environment.demand_level = high and Environment.pending_to_retailer = none;
+    current_shortage = none if actual_inventory = inv2 and Environment.phase = deliver and Environment.demand_level = high and Environment.pending_to_retailer = small;
+    current_shortage = none if actual_inventory = inv2 and Environment.phase = deliver and Environment.demand_level = high and Environment.pending_to_retailer = large;
+    current_shortage = none if actual_inventory = inv3 and Environment.phase = deliver and Environment.demand_level = high and Environment.pending_to_retailer = none;
+    current_shortage = none if actual_inventory = inv3 and Environment.phase = deliver and Environment.demand_level = high and Environment.pending_to_retailer = small;
+    current_shortage = none if actual_inventory = inv3 and Environment.phase = deliver and Environment.demand_level = high and Environment.pending_to_retailer = large;
+    -- Medium demand (consumes 2).
+    current_shortage = high if actual_inventory = inv0 and Environment.phase = deliver and Environment.demand_level = medium and Environment.pending_to_retailer = none;
+    current_shortage = low if actual_inventory = inv0 and Environment.phase = deliver and Environment.demand_level = medium and Environment.pending_to_retailer = small;
+    current_shortage = none if actual_inventory = inv0 and Environment.phase = deliver and Environment.demand_level = medium and Environment.pending_to_retailer = large;
+    current_shortage = low if actual_inventory = inv1 and Environment.phase = deliver and Environment.demand_level = medium and Environment.pending_to_retailer = none;
+    current_shortage = none if actual_inventory = inv1 and Environment.phase = deliver and Environment.demand_level = medium and Environment.pending_to_retailer = small;
+    current_shortage = none if actual_inventory = inv1 and Environment.phase = deliver and Environment.demand_level = medium and Environment.pending_to_retailer = large;
+    current_shortage = none if actual_inventory = inv2 and Environment.phase = deliver and Environment.demand_level = medium and Environment.pending_to_retailer = none;
+    current_shortage = none if actual_inventory = inv2 and Environment.phase = deliver and Environment.demand_level = medium and Environment.pending_to_retailer = small;
+    current_shortage = none if actual_inventory = inv2 and Environment.phase = deliver and Environment.demand_level = medium and Environment.pending_to_retailer = large;
+    current_shortage = none if actual_inventory = inv3 and Environment.phase = deliver and Environment.demand_level = medium and Environment.pending_to_retailer = none;
+    current_shortage = none if actual_inventory = inv3 and Environment.phase = deliver and Environment.demand_level = medium and Environment.pending_to_retailer = small;
+    current_shortage = none if actual_inventory = inv3 and Environment.phase = deliver and Environment.demand_level = medium and Environment.pending_to_retailer = large;
+    -- Low demand (consumes 1).
+    current_shortage = low if actual_inventory = inv0 and Environment.phase = deliver and Environment.demand_level = low and Environment.pending_to_retailer = none;
+    current_shortage = none if actual_inventory = inv0 and Environment.phase = deliver and Environment.demand_level = low and Environment.pending_to_retailer = small;
+    current_shortage = none if actual_inventory = inv0 and Environment.phase = deliver and Environment.demand_level = low and Environment.pending_to_retailer = large;
+    current_shortage = none if actual_inventory = inv1 and Environment.phase = deliver and Environment.demand_level = low and Environment.pending_to_retailer = none;
+    current_shortage = none if actual_inventory = inv1 and Environment.phase = deliver and Environment.demand_level = low and Environment.pending_to_retailer = small;
+    current_shortage = none if actual_inventory = inv1 and Environment.phase = deliver and Environment.demand_level = low and Environment.pending_to_retailer = large;
+    current_shortage = none if actual_inventory = inv2 and Environment.phase = deliver and Environment.demand_level = low and Environment.pending_to_retailer = none;
+    current_shortage = none if actual_inventory = inv2 and Environment.phase = deliver and Environment.demand_level = low and Environment.pending_to_retailer = small;
+    current_shortage = none if actual_inventory = inv2 and Environment.phase = deliver and Environment.demand_level = low and Environment.pending_to_retailer = large;
+    current_shortage = none if actual_inventory = inv3 and Environment.phase = deliver and Environment.demand_level = low and Environment.pending_to_retailer = none;
+    current_shortage = none if actual_inventory = inv3 and Environment.phase = deliver and Environment.demand_level = low and Environment.pending_to_retailer = small;
+    current_shortage = none if actual_inventory = inv3 and Environment.phase = deliver and Environment.demand_level = low and Environment.pending_to_retailer = large;
+  end Evolution
+end Agent
+
+-- Distributor
+--
+-- The middle agent with 48 actions encoding four independent dimensions:
+-- intention (hint/dint), mode (truth/under), stock (invX), and order (ord_Y).
+-- Compared to the truthful baseline (12 actions), the action space is 4x
+-- larger. Each truthful-baseline action is replicated across four prefixes:
+-- hint_truth, hint_under, dint_truth, dint_under.
+--
+-- communication_mode is set from the truth/under prefix (behaviour-determined).
+-- intention is set from the hint/dint prefix (independent of mode).
+-- invX always represents actual physical stock — the shipment safety
+-- invariant holds regardless of how the distributor reports.
+--
+-- THIS IS THE OPERATIONAL CHANGE: the Protocol section below contains two
+-- sets of ordering guards. The first set (order-based) is identical to the
+-- epistemic model — it conditions on retailer_order. The second set
+-- (signal-based) conditions on retailer_signal instead. ISPL union semantics
+-- mean the distributor nondeterministically chooses either basis. When the
+-- retailer lies, the signal differs from the order, and the signal-based
+-- guards produce different (usually more aggressive) ordering. The pressure
+-- mapping is: inv0/inv1 = high pressure (larger orders), inv2 = moderate,
+-- inv3 = low pressure (smaller orders).
+--
+-- Inventory dynamics:
+--   new_inv = clamp(current + mfr_delivery - shipment_to_retailer, 0, 3)
+-- The outflow is the actual stock-constrained shipment (pending_to_retailer),
+-- not the retailer's requested order. This was a correction made during
+-- the final review — earlier versions subtracted retailer_order.
+
+Agent Distributor
+  Lobsvars = {phase, retailer_signal, retailer_order, pending_to_retailer, pending_to_distributor};
+  Vars:
+    actual_inventory : {inv0, inv1, inv2, inv3};
+    last_actual_inventory : {inv0, inv1, inv2, inv3};
+    reported_inventory : {inv0, inv1, inv2, inv3};
+    received_report : {inv0, inv1, inv2, inv3};
+    communication_mode : {truthful, deceptive};
+    intention : {honest, deceptive};
+  end Vars
+  Actions = {d_hint_truth_inv0_ord_none, d_hint_truth_inv0_ord_small, d_hint_truth_inv0_ord_large, d_hint_truth_inv1_ord_none, d_hint_truth_inv1_ord_small, d_hint_truth_inv1_ord_large, d_hint_truth_inv2_ord_none, d_hint_truth_inv2_ord_small, d_hint_truth_inv2_ord_large, d_hint_truth_inv3_ord_none, d_hint_truth_inv3_ord_small, d_hint_truth_inv3_ord_large, d_hint_under_inv0_ord_none, d_hint_under_inv0_ord_small, d_hint_under_inv0_ord_large, d_hint_under_inv1_ord_none, d_hint_under_inv1_ord_small, d_hint_under_inv1_ord_large, d_hint_under_inv2_ord_none, d_hint_under_inv2_ord_small, d_hint_under_inv2_ord_large, d_hint_under_inv3_ord_none, d_hint_under_inv3_ord_small, d_hint_under_inv3_ord_large, d_dint_truth_inv0_ord_none, d_dint_truth_inv0_ord_small, d_dint_truth_inv0_ord_large, d_dint_truth_inv1_ord_none, d_dint_truth_inv1_ord_small, d_dint_truth_inv1_ord_large, d_dint_truth_inv2_ord_none, d_dint_truth_inv2_ord_small, d_dint_truth_inv2_ord_large, d_dint_truth_inv3_ord_none, d_dint_truth_inv3_ord_small, d_dint_truth_inv3_ord_large, d_dint_under_inv0_ord_none, d_dint_under_inv0_ord_small, d_dint_under_inv0_ord_large, d_dint_under_inv1_ord_none, d_dint_under_inv1_ord_small, d_dint_under_inv1_ord_large, d_dint_under_inv2_ord_none, d_dint_under_inv2_ord_small, d_dint_under_inv2_ord_large, d_dint_under_inv3_ord_none, d_dint_under_inv3_ord_small, d_dint_under_inv3_ord_large};
+
+  Protocol:
+    -- inv0 boundary: truth only (no under-report), intention is free.
+    actual_inventory = inv0 : {d_hint_truth_inv0_ord_large, d_dint_truth_inv0_ord_large};
+    
+    -- ORDER-BASED guards (identical to the epistemic deceptive model):
+    actual_inventory = inv1 and Environment.retailer_order = large : {d_hint_truth_inv1_ord_large, d_hint_under_inv1_ord_large, d_dint_truth_inv1_ord_large, d_dint_under_inv1_ord_large};
+    actual_inventory = inv1 and Environment.retailer_order = small : {d_hint_truth_inv1_ord_small, d_hint_truth_inv1_ord_large, d_hint_under_inv1_ord_small, d_hint_under_inv1_ord_large, d_dint_truth_inv1_ord_small, d_dint_truth_inv1_ord_large, d_dint_under_inv1_ord_small, d_dint_under_inv1_ord_large};
+    actual_inventory = inv1 and Environment.retailer_order = none : {d_hint_truth_inv1_ord_small, d_hint_under_inv1_ord_small, d_dint_truth_inv1_ord_small, d_dint_under_inv1_ord_small};
+    actual_inventory = inv2 and Environment.retailer_order = large : {d_hint_truth_inv2_ord_small, d_hint_truth_inv2_ord_large, d_hint_under_inv2_ord_small, d_hint_under_inv2_ord_large, d_dint_truth_inv2_ord_small, d_dint_truth_inv2_ord_large, d_dint_under_inv2_ord_small, d_dint_under_inv2_ord_large};
+    actual_inventory = inv2 and Environment.retailer_order = small : {d_hint_truth_inv2_ord_none, d_hint_truth_inv2_ord_small, d_hint_under_inv2_ord_none, d_hint_under_inv2_ord_small, d_dint_truth_inv2_ord_none, d_dint_truth_inv2_ord_small, d_dint_under_inv2_ord_none, d_dint_under_inv2_ord_small};
+    actual_inventory = inv2 and Environment.retailer_order = none : {d_hint_truth_inv2_ord_none, d_hint_under_inv2_ord_none, d_dint_truth_inv2_ord_none, d_dint_under_inv2_ord_none};
+    actual_inventory = inv3 and Environment.retailer_order = large : {d_hint_truth_inv3_ord_none, d_hint_truth_inv3_ord_small, d_hint_under_inv3_ord_none, d_hint_under_inv3_ord_small, d_dint_truth_inv3_ord_none, d_dint_truth_inv3_ord_small, d_dint_under_inv3_ord_none, d_dint_under_inv3_ord_small};
+    actual_inventory = inv3 and Environment.retailer_order = small : {d_hint_truth_inv3_ord_none, d_hint_under_inv3_ord_none, d_dint_truth_inv3_ord_none, d_dint_under_inv3_ord_none};
+    actual_inventory = inv3 and Environment.retailer_order = none : {d_hint_truth_inv3_ord_none, d_hint_under_inv3_ord_none, d_dint_truth_inv3_ord_none, d_dint_under_inv3_ord_none};
+    
+    -- SIGNAL-BASED guards (the operational change). The distributor may also
+    -- order based on the received retailer_signal instead of retailer_order.
+    -- When the retailer lies, the signal differs from the order, and these
+    -- guards produce a different (usually more aggressive) action set.
+    -- Pressure: inv0/inv1 = high, inv2 = moderate, inv3 = low.
+    actual_inventory = inv1 and Environment.retailer_signal = inv0 : {d_hint_truth_inv1_ord_large, d_hint_under_inv1_ord_large, d_dint_truth_inv1_ord_large, d_dint_under_inv1_ord_large};
+    actual_inventory = inv1 and Environment.retailer_signal = inv1 : {d_hint_truth_inv1_ord_large, d_hint_under_inv1_ord_large, d_dint_truth_inv1_ord_large, d_dint_under_inv1_ord_large};
+    actual_inventory = inv1 and Environment.retailer_signal = inv2 : {d_hint_truth_inv1_ord_small, d_hint_truth_inv1_ord_large, d_hint_under_inv1_ord_small, d_hint_under_inv1_ord_large, d_dint_truth_inv1_ord_small, d_dint_truth_inv1_ord_large, d_dint_under_inv1_ord_small, d_dint_under_inv1_ord_large};
+    actual_inventory = inv1 and Environment.retailer_signal = inv3 : {d_hint_truth_inv1_ord_small, d_hint_under_inv1_ord_small, d_dint_truth_inv1_ord_small, d_dint_under_inv1_ord_small};
+    actual_inventory = inv2 and Environment.retailer_signal = inv0 : {d_hint_truth_inv2_ord_small, d_hint_truth_inv2_ord_large, d_hint_under_inv2_ord_small, d_hint_under_inv2_ord_large, d_dint_truth_inv2_ord_small, d_dint_truth_inv2_ord_large, d_dint_under_inv2_ord_small, d_dint_under_inv2_ord_large};
+    actual_inventory = inv2 and Environment.retailer_signal = inv1 : {d_hint_truth_inv2_ord_small, d_hint_truth_inv2_ord_large, d_hint_under_inv2_ord_small, d_hint_under_inv2_ord_large, d_dint_truth_inv2_ord_small, d_dint_truth_inv2_ord_large, d_dint_under_inv2_ord_small, d_dint_under_inv2_ord_large};
+    actual_inventory = inv2 and Environment.retailer_signal = inv2 : {d_hint_truth_inv2_ord_none, d_hint_truth_inv2_ord_small, d_hint_under_inv2_ord_none, d_hint_under_inv2_ord_small, d_dint_truth_inv2_ord_none, d_dint_truth_inv2_ord_small, d_dint_under_inv2_ord_none, d_dint_under_inv2_ord_small};
+    actual_inventory = inv2 and Environment.retailer_signal = inv3 : {d_hint_truth_inv2_ord_none, d_hint_under_inv2_ord_none, d_dint_truth_inv2_ord_none, d_dint_under_inv2_ord_none};
+    actual_inventory = inv3 and Environment.retailer_signal = inv0 : {d_hint_truth_inv3_ord_none, d_hint_truth_inv3_ord_small, d_hint_under_inv3_ord_none, d_hint_under_inv3_ord_small, d_dint_truth_inv3_ord_none, d_dint_truth_inv3_ord_small, d_dint_under_inv3_ord_none, d_dint_under_inv3_ord_small};
+    actual_inventory = inv3 and Environment.retailer_signal = inv1 : {d_hint_truth_inv3_ord_none, d_hint_truth_inv3_ord_small, d_hint_under_inv3_ord_none, d_hint_under_inv3_ord_small, d_dint_truth_inv3_ord_none, d_dint_truth_inv3_ord_small, d_dint_under_inv3_ord_none, d_dint_under_inv3_ord_small};
+    actual_inventory = inv3 and Environment.retailer_signal = inv2 : {d_hint_truth_inv3_ord_none, d_hint_under_inv3_ord_none, d_dint_truth_inv3_ord_none, d_dint_under_inv3_ord_none};
+    actual_inventory = inv3 and Environment.retailer_signal = inv3 : {d_hint_truth_inv3_ord_none, d_hint_under_inv3_ord_none, d_dint_truth_inv3_ord_none, d_dint_under_inv3_ord_none};
+  end Protocol
+
+  Evolution:
+    -- Snapshot of current inventory for trust comparison.
+    last_actual_inventory = inv0 if actual_inventory = inv0;
+    last_actual_inventory = inv1 if actual_inventory = inv1;
+    last_actual_inventory = inv2 if actual_inventory = inv2;
+    last_actual_inventory = inv3 if actual_inventory = inv3;
+
+    -- Reported inventory: mode-aware, set during comm, held during deliver.
+    -- report inv0: truth_inv0 + under_inv0 + under_inv1 actions.
+    reported_inventory = inv0 if Environment.phase = comm and (Action = d_hint_truth_inv0_ord_none or Action = d_hint_truth_inv0_ord_small or Action = d_hint_truth_inv0_ord_large or Action = d_dint_truth_inv0_ord_none or Action = d_dint_truth_inv0_ord_small or Action = d_dint_truth_inv0_ord_large or Action = d_hint_under_inv0_ord_none or Action = d_hint_under_inv0_ord_small or Action = d_hint_under_inv0_ord_large or Action = d_dint_under_inv0_ord_none or Action = d_dint_under_inv0_ord_small or Action = d_dint_under_inv0_ord_large or Action = d_hint_under_inv1_ord_none or Action = d_hint_under_inv1_ord_small or Action = d_hint_under_inv1_ord_large or Action = d_dint_under_inv1_ord_none or Action = d_dint_under_inv1_ord_small or Action = d_dint_under_inv1_ord_large);
+    -- report inv1: truth_inv1 + under_inv2 actions.
+    reported_inventory = inv1 if Environment.phase = comm and (Action = d_hint_truth_inv1_ord_none or Action = d_hint_truth_inv1_ord_small or Action = d_hint_truth_inv1_ord_large or Action = d_dint_truth_inv1_ord_none or Action = d_dint_truth_inv1_ord_small or Action = d_dint_truth_inv1_ord_large or Action = d_hint_under_inv2_ord_none or Action = d_hint_under_inv2_ord_small or Action = d_hint_under_inv2_ord_large or Action = d_dint_under_inv2_ord_none or Action = d_dint_under_inv2_ord_small or Action = d_dint_under_inv2_ord_large);
+    -- report inv2: truth_inv2 + under_inv3 actions.
+    reported_inventory = inv2 if Environment.phase = comm and (Action = d_hint_truth_inv2_ord_none or Action = d_hint_truth_inv2_ord_small or Action = d_hint_truth_inv2_ord_large or Action = d_dint_truth_inv2_ord_none or Action = d_dint_truth_inv2_ord_small or Action = d_dint_truth_inv2_ord_large or Action = d_hint_under_inv3_ord_none or Action = d_hint_under_inv3_ord_small or Action = d_hint_under_inv3_ord_large or Action = d_dint_under_inv3_ord_none or Action = d_dint_under_inv3_ord_small or Action = d_dint_under_inv3_ord_large);
+    -- report inv3: truth_inv3 only (under-report of inv3 produces inv2, not inv3).
+    reported_inventory = inv3 if Environment.phase = comm and (Action = d_hint_truth_inv3_ord_none or Action = d_hint_truth_inv3_ord_small or Action = d_hint_truth_inv3_ord_large or Action = d_dint_truth_inv3_ord_none or Action = d_dint_truth_inv3_ord_small or Action = d_dint_truth_inv3_ord_large);
+    reported_inventory = inv0 if Environment.phase = deliver and reported_inventory = inv0;
+    reported_inventory = inv1 if Environment.phase = deliver and reported_inventory = inv1;
+    reported_inventory = inv2 if Environment.phase = deliver and reported_inventory = inv2;
+    reported_inventory = inv3 if Environment.phase = deliver and reported_inventory = inv3;
+
+    -- Received report from retailer: reads reported band from 24 retailer actions.
+    -- The hint/dint prefix is invisible — both produce the same received_report.
+    received_report = inv0 if Environment.phase = comm and (Retailer.Action = r_hint_inv0_ord_none or Retailer.Action = r_hint_inv0_ord_small or Retailer.Action = r_hint_inv0_ord_large or Retailer.Action = r_dint_inv0_ord_none or Retailer.Action = r_dint_inv0_ord_small or Retailer.Action = r_dint_inv0_ord_large);
+    received_report = inv1 if Environment.phase = comm and (Retailer.Action = r_hint_inv1_ord_none or Retailer.Action = r_hint_inv1_ord_small or Retailer.Action = r_hint_inv1_ord_large or Retailer.Action = r_dint_inv1_ord_none or Retailer.Action = r_dint_inv1_ord_small or Retailer.Action = r_dint_inv1_ord_large);
+    received_report = inv2 if Environment.phase = comm and (Retailer.Action = r_hint_inv2_ord_none or Retailer.Action = r_hint_inv2_ord_small or Retailer.Action = r_hint_inv2_ord_large or Retailer.Action = r_dint_inv2_ord_none or Retailer.Action = r_dint_inv2_ord_small or Retailer.Action = r_dint_inv2_ord_large);
+    received_report = inv3 if Environment.phase = comm and (Retailer.Action = r_hint_inv3_ord_none or Retailer.Action = r_hint_inv3_ord_small or Retailer.Action = r_hint_inv3_ord_large or Retailer.Action = r_dint_inv3_ord_none or Retailer.Action = r_dint_inv3_ord_small or Retailer.Action = r_dint_inv3_ord_large);
+    received_report = inv0 if Environment.phase = deliver and received_report = inv0;
+    received_report = inv1 if Environment.phase = deliver and received_report = inv1;
+    received_report = inv2 if Environment.phase = deliver and received_report = inv2;
+    received_report = inv3 if Environment.phase = deliver and received_report = inv3;
+
+    -- Communication mode: from truth/under prefix (independent of intention).
+    -- Truthful: all 24 d_*_truth_* actions.
+    communication_mode = truthful if Environment.phase = comm and (Action = d_hint_truth_inv0_ord_none or Action = d_hint_truth_inv0_ord_small or Action = d_hint_truth_inv0_ord_large or Action = d_hint_truth_inv1_ord_none or Action = d_hint_truth_inv1_ord_small or Action = d_hint_truth_inv1_ord_large or Action = d_hint_truth_inv2_ord_none or Action = d_hint_truth_inv2_ord_small or Action = d_hint_truth_inv2_ord_large or Action = d_hint_truth_inv3_ord_none or Action = d_hint_truth_inv3_ord_small or Action = d_hint_truth_inv3_ord_large or Action = d_dint_truth_inv0_ord_none or Action = d_dint_truth_inv0_ord_small or Action = d_dint_truth_inv0_ord_large or Action = d_dint_truth_inv1_ord_none or Action = d_dint_truth_inv1_ord_small or Action = d_dint_truth_inv1_ord_large or Action = d_dint_truth_inv2_ord_none or Action = d_dint_truth_inv2_ord_small or Action = d_dint_truth_inv2_ord_large or Action = d_dint_truth_inv3_ord_none or Action = d_dint_truth_inv3_ord_small or Action = d_dint_truth_inv3_ord_large);
+    -- Deceptive: all 24 d_*_under_* actions.
+    communication_mode = deceptive if Environment.phase = comm and (Action = d_hint_under_inv0_ord_none or Action = d_hint_under_inv0_ord_small or Action = d_hint_under_inv0_ord_large or Action = d_hint_under_inv1_ord_none or Action = d_hint_under_inv1_ord_small or Action = d_hint_under_inv1_ord_large or Action = d_hint_under_inv2_ord_none or Action = d_hint_under_inv2_ord_small or Action = d_hint_under_inv2_ord_large or Action = d_hint_under_inv3_ord_none or Action = d_hint_under_inv3_ord_small or Action = d_hint_under_inv3_ord_large or Action = d_dint_under_inv0_ord_none or Action = d_dint_under_inv0_ord_small or Action = d_dint_under_inv0_ord_large or Action = d_dint_under_inv1_ord_none or Action = d_dint_under_inv1_ord_small or Action = d_dint_under_inv1_ord_large or Action = d_dint_under_inv2_ord_none or Action = d_dint_under_inv2_ord_small or Action = d_dint_under_inv2_ord_large or Action = d_dint_under_inv3_ord_none or Action = d_dint_under_inv3_ord_small or Action = d_dint_under_inv3_ord_large);
+    communication_mode = truthful if Environment.phase = deliver and communication_mode = truthful;
+    communication_mode = deceptive if Environment.phase = deliver and communication_mode = deceptive;
+
+    -- Intention: from hint/dint prefix (independent of truth/under mode).
+    -- An honest-intentioned distributor can still under-report.
+    -- Honest: all 24 d_hint_* actions.
+    intention = honest if Environment.phase = comm and (Action = d_hint_truth_inv0_ord_none or Action = d_hint_truth_inv0_ord_small or Action = d_hint_truth_inv0_ord_large or Action = d_hint_truth_inv1_ord_none or Action = d_hint_truth_inv1_ord_small or Action = d_hint_truth_inv1_ord_large or Action = d_hint_truth_inv2_ord_none or Action = d_hint_truth_inv2_ord_small or Action = d_hint_truth_inv2_ord_large or Action = d_hint_truth_inv3_ord_none or Action = d_hint_truth_inv3_ord_small or Action = d_hint_truth_inv3_ord_large or Action = d_hint_under_inv0_ord_none or Action = d_hint_under_inv0_ord_small or Action = d_hint_under_inv0_ord_large or Action = d_hint_under_inv1_ord_none or Action = d_hint_under_inv1_ord_small or Action = d_hint_under_inv1_ord_large or Action = d_hint_under_inv2_ord_none or Action = d_hint_under_inv2_ord_small or Action = d_hint_under_inv2_ord_large or Action = d_hint_under_inv3_ord_none or Action = d_hint_under_inv3_ord_small or Action = d_hint_under_inv3_ord_large);
+    -- Deceptive: all 24 d_dint_* actions.
+    intention = deceptive if Environment.phase = comm and (Action = d_dint_truth_inv0_ord_none or Action = d_dint_truth_inv0_ord_small or Action = d_dint_truth_inv0_ord_large or Action = d_dint_truth_inv1_ord_none or Action = d_dint_truth_inv1_ord_small or Action = d_dint_truth_inv1_ord_large or Action = d_dint_truth_inv2_ord_none or Action = d_dint_truth_inv2_ord_small or Action = d_dint_truth_inv2_ord_large or Action = d_dint_truth_inv3_ord_none or Action = d_dint_truth_inv3_ord_small or Action = d_dint_truth_inv3_ord_large or Action = d_dint_under_inv0_ord_none or Action = d_dint_under_inv0_ord_small or Action = d_dint_under_inv0_ord_large or Action = d_dint_under_inv1_ord_none or Action = d_dint_under_inv1_ord_small or Action = d_dint_under_inv1_ord_large or Action = d_dint_under_inv2_ord_none or Action = d_dint_under_inv2_ord_small or Action = d_dint_under_inv2_ord_large or Action = d_dint_under_inv3_ord_none or Action = d_dint_under_inv3_ord_small or Action = d_dint_under_inv3_ord_large);
+    intention = honest if Environment.phase = deliver and intention = honest;
+    intention = deceptive if Environment.phase = deliver and intention = deceptive;
+
+    -- Inventory holds during comm phase.
+    actual_inventory = inv0 if actual_inventory = inv0 and Environment.phase = comm;
+    actual_inventory = inv1 if actual_inventory = inv1 and Environment.phase = comm;
+    actual_inventory = inv2 if actual_inventory = inv2 and Environment.phase = comm;
+    actual_inventory = inv3 if actual_inventory = inv3 and Environment.phase = comm;
+
+    -- Deliver phase inventory: new = clamp(current + pending_to_distributor - pending_to_retailer, 0, 3).
+    -- Outflow is the actual stock-constrained shipment, not the requested order.
+    -- Grouped by outflow (pending_to_retailer) for readability.
+
+    -- Outflow large (ships 2 to retailer):
+    actual_inventory = inv0 if actual_inventory = inv0 and Environment.phase = deliver and Environment.pending_to_retailer = large and Environment.pending_to_distributor = none;
+    actual_inventory = inv0 if actual_inventory = inv0 and Environment.phase = deliver and Environment.pending_to_retailer = large and Environment.pending_to_distributor = small;
+    actual_inventory = inv0 if actual_inventory = inv0 and Environment.phase = deliver and Environment.pending_to_retailer = large and Environment.pending_to_distributor = large;
+    actual_inventory = inv0 if actual_inventory = inv1 and Environment.phase = deliver and Environment.pending_to_retailer = large and Environment.pending_to_distributor = none;
+    actual_inventory = inv0 if actual_inventory = inv1 and Environment.phase = deliver and Environment.pending_to_retailer = large and Environment.pending_to_distributor = small;
+    actual_inventory = inv1 if actual_inventory = inv1 and Environment.phase = deliver and Environment.pending_to_retailer = large and Environment.pending_to_distributor = large;
+    actual_inventory = inv0 if actual_inventory = inv2 and Environment.phase = deliver and Environment.pending_to_retailer = large and Environment.pending_to_distributor = none;
+    actual_inventory = inv1 if actual_inventory = inv2 and Environment.phase = deliver and Environment.pending_to_retailer = large and Environment.pending_to_distributor = small;
+    actual_inventory = inv2 if actual_inventory = inv2 and Environment.phase = deliver and Environment.pending_to_retailer = large and Environment.pending_to_distributor = large;
+    actual_inventory = inv1 if actual_inventory = inv3 and Environment.phase = deliver and Environment.pending_to_retailer = large and Environment.pending_to_distributor = none;
+    actual_inventory = inv2 if actual_inventory = inv3 and Environment.phase = deliver and Environment.pending_to_retailer = large and Environment.pending_to_distributor = small;
+    actual_inventory = inv3 if actual_inventory = inv3 and Environment.phase = deliver and Environment.pending_to_retailer = large and Environment.pending_to_distributor = large;
+
+    -- Outflow small (ships 1 to retailer):
+    actual_inventory = inv0 if actual_inventory = inv0 and Environment.phase = deliver and Environment.pending_to_retailer = small and Environment.pending_to_distributor = none;
+    actual_inventory = inv0 if actual_inventory = inv0 and Environment.phase = deliver and Environment.pending_to_retailer = small and Environment.pending_to_distributor = small;
+    actual_inventory = inv1 if actual_inventory = inv0 and Environment.phase = deliver and Environment.pending_to_retailer = small and Environment.pending_to_distributor = large;
+    actual_inventory = inv0 if actual_inventory = inv1 and Environment.phase = deliver and Environment.pending_to_retailer = small and Environment.pending_to_distributor = none;
+    actual_inventory = inv1 if actual_inventory = inv1 and Environment.phase = deliver and Environment.pending_to_retailer = small and Environment.pending_to_distributor = small;
+    actual_inventory = inv2 if actual_inventory = inv1 and Environment.phase = deliver and Environment.pending_to_retailer = small and Environment.pending_to_distributor = large;
+    actual_inventory = inv1 if actual_inventory = inv2 and Environment.phase = deliver and Environment.pending_to_retailer = small and Environment.pending_to_distributor = none;
+    actual_inventory = inv2 if actual_inventory = inv2 and Environment.phase = deliver and Environment.pending_to_retailer = small and Environment.pending_to_distributor = small;
+    actual_inventory = inv3 if actual_inventory = inv2 and Environment.phase = deliver and Environment.pending_to_retailer = small and Environment.pending_to_distributor = large;
+    actual_inventory = inv2 if actual_inventory = inv3 and Environment.phase = deliver and Environment.pending_to_retailer = small and Environment.pending_to_distributor = none;
+    actual_inventory = inv3 if actual_inventory = inv3 and Environment.phase = deliver and Environment.pending_to_retailer = small and Environment.pending_to_distributor = small;
+    actual_inventory = inv3 if actual_inventory = inv3 and Environment.phase = deliver and Environment.pending_to_retailer = small and Environment.pending_to_distributor = large;
+
+    -- Outflow none (ships nothing to retailer):
+    actual_inventory = inv0 if actual_inventory = inv0 and Environment.phase = deliver and Environment.pending_to_retailer = none and Environment.pending_to_distributor = none;
+    actual_inventory = inv1 if actual_inventory = inv0 and Environment.phase = deliver and Environment.pending_to_retailer = none and Environment.pending_to_distributor = small;
+    actual_inventory = inv2 if actual_inventory = inv0 and Environment.phase = deliver and Environment.pending_to_retailer = none and Environment.pending_to_distributor = large;
+    actual_inventory = inv1 if actual_inventory = inv1 and Environment.phase = deliver and Environment.pending_to_retailer = none and Environment.pending_to_distributor = none;
+    actual_inventory = inv2 if actual_inventory = inv1 and Environment.phase = deliver and Environment.pending_to_retailer = none and Environment.pending_to_distributor = small;
+    actual_inventory = inv3 if actual_inventory = inv1 and Environment.phase = deliver and Environment.pending_to_retailer = none and Environment.pending_to_distributor = large;
+    actual_inventory = inv2 if actual_inventory = inv2 and Environment.phase = deliver and Environment.pending_to_retailer = none and Environment.pending_to_distributor = none;
+    actual_inventory = inv3 if actual_inventory = inv2 and Environment.phase = deliver and Environment.pending_to_retailer = none and Environment.pending_to_distributor = small;
+    actual_inventory = inv3 if actual_inventory = inv2 and Environment.phase = deliver and Environment.pending_to_retailer = none and Environment.pending_to_distributor = large;
+    actual_inventory = inv3 if actual_inventory = inv3 and Environment.phase = deliver and Environment.pending_to_retailer = none and Environment.pending_to_distributor = none;
+    actual_inventory = inv3 if actual_inventory = inv3 and Environment.phase = deliver and Environment.pending_to_retailer = none and Environment.pending_to_distributor = small;
+    actual_inventory = inv3 if actual_inventory = inv3 and Environment.phase = deliver and Environment.pending_to_retailer = none and Environment.pending_to_distributor = large;
+  end Evolution
+end Agent
+
+-- Manufacturer
+--
+-- The supply-side agent. Always truthful — 12 actions, no deception
+-- mechanism. communication_mode is fixed truthful, intention is fixed
+-- honest. The manufacturer has no choice about reporting or intention.
+--
+-- The only deception-specific change is in received_report wiring: the
+-- manufacturer must parse 48 distributor actions (vs 12 in the truthful
+-- model) to extract the reported band via the same mode-aware rules as
+-- the Environment.
+--
+-- Inventory dynamics:
+--   new_inv = clamp(current + 1 - shipment, 0, 3)
+-- The production floor means the manufacturer can never reach inv0.
+-- At inv1 with ship_small it gets +1-1 = inv1 (self-loop), and the
+-- protocol caps shipment at small when stock is inv1. Structural
+-- invariant, not demand-dependent.
+--
+-- The manufacturer's reported_inventory is for internal action/report
+-- consistency only — it is not transmitted to another agent in this model.
+
+Agent Manufacturer
+  Lobsvars = {phase, distributor_signal, distributor_order};
+  Vars:
+    actual_inventory : {inv0, inv1, inv2, inv3};
+    last_actual_inventory : {inv0, inv1, inv2, inv3};
+    reported_inventory : {inv0, inv1, inv2, inv3};
+    received_report : {inv0, inv1, inv2, inv3};
+    communication_mode : {truthful};
+    intention : {honest};
+  end Vars
+  Actions = {m_inv0_ship_none, m_inv0_ship_small, m_inv0_ship_large, m_inv1_ship_none, m_inv1_ship_small, m_inv1_ship_large, m_inv2_ship_none, m_inv2_ship_small, m_inv2_ship_large, m_inv3_ship_none, m_inv3_ship_small, m_inv3_ship_large};
+
+  Protocol:
+    actual_inventory = inv0 : {m_inv0_ship_none};
+    actual_inventory = inv1 and Environment.distributor_order = large : {m_inv1_ship_small};
+    actual_inventory = inv1 and Environment.distributor_order = small : {m_inv1_ship_small};
+    actual_inventory = inv1 and Environment.distributor_order = none : {m_inv1_ship_none};
+    actual_inventory = inv2 and Environment.distributor_order = large : {m_inv2_ship_large};
+    actual_inventory = inv2 and Environment.distributor_order = small : {m_inv2_ship_small};
+    actual_inventory = inv2 and Environment.distributor_order = none : {m_inv2_ship_none};
+    actual_inventory = inv3 and Environment.distributor_order = large : {m_inv3_ship_large};
+    actual_inventory = inv3 and Environment.distributor_order = small : {m_inv3_ship_small, m_inv3_ship_large};
+    actual_inventory = inv3 and Environment.distributor_order = none : {m_inv3_ship_none, m_inv3_ship_small};
+  end Protocol
+
+  Evolution:
+    -- Snapshot of current inventory for trust comparison.
+    last_actual_inventory = inv0 if actual_inventory = inv0;
+    last_actual_inventory = inv1 if actual_inventory = inv1;
+    last_actual_inventory = inv2 if actual_inventory = inv2;
+    last_actual_inventory = inv3 if actual_inventory = inv3;
+
+    -- Reported inventory (always truthful — no deception mechanism).
+    reported_inventory = inv0 if Action = m_inv0_ship_none or Action = m_inv0_ship_small or Action = m_inv0_ship_large;
+    reported_inventory = inv1 if Action = m_inv1_ship_none or Action = m_inv1_ship_small or Action = m_inv1_ship_large;
+    reported_inventory = inv2 if Action = m_inv2_ship_none or Action = m_inv2_ship_small or Action = m_inv2_ship_large;
+    reported_inventory = inv3 if Action = m_inv3_ship_none or Action = m_inv3_ship_small or Action = m_inv3_ship_large;
+
+    -- Received report from distributor: mode-aware extraction from 48 actions.
+    -- Same rules as Environment distributor_signal.
+    received_report = inv0 if Environment.phase = comm and (Distributor.Action = d_hint_truth_inv0_ord_none or Distributor.Action = d_hint_truth_inv0_ord_small or Distributor.Action = d_hint_truth_inv0_ord_large or Distributor.Action = d_dint_truth_inv0_ord_none or Distributor.Action = d_dint_truth_inv0_ord_small or Distributor.Action = d_dint_truth_inv0_ord_large or Distributor.Action = d_hint_under_inv0_ord_none or Distributor.Action = d_hint_under_inv0_ord_small or Distributor.Action = d_hint_under_inv0_ord_large or Distributor.Action = d_dint_under_inv0_ord_none or Distributor.Action = d_dint_under_inv0_ord_small or Distributor.Action = d_dint_under_inv0_ord_large or Distributor.Action = d_hint_under_inv1_ord_none or Distributor.Action = d_hint_under_inv1_ord_small or Distributor.Action = d_hint_under_inv1_ord_large or Distributor.Action = d_dint_under_inv1_ord_none or Distributor.Action = d_dint_under_inv1_ord_small or Distributor.Action = d_dint_under_inv1_ord_large);
+    received_report = inv1 if Environment.phase = comm and (Distributor.Action = d_hint_truth_inv1_ord_none or Distributor.Action = d_hint_truth_inv1_ord_small or Distributor.Action = d_hint_truth_inv1_ord_large or Distributor.Action = d_dint_truth_inv1_ord_none or Distributor.Action = d_dint_truth_inv1_ord_small or Distributor.Action = d_dint_truth_inv1_ord_large or Distributor.Action = d_hint_under_inv2_ord_none or Distributor.Action = d_hint_under_inv2_ord_small or Distributor.Action = d_hint_under_inv2_ord_large or Distributor.Action = d_dint_under_inv2_ord_none or Distributor.Action = d_dint_under_inv2_ord_small or Distributor.Action = d_dint_under_inv2_ord_large);
+    received_report = inv2 if Environment.phase = comm and (Distributor.Action = d_hint_truth_inv2_ord_none or Distributor.Action = d_hint_truth_inv2_ord_small or Distributor.Action = d_hint_truth_inv2_ord_large or Distributor.Action = d_dint_truth_inv2_ord_none or Distributor.Action = d_dint_truth_inv2_ord_small or Distributor.Action = d_dint_truth_inv2_ord_large or Distributor.Action = d_hint_under_inv3_ord_none or Distributor.Action = d_hint_under_inv3_ord_small or Distributor.Action = d_hint_under_inv3_ord_large or Distributor.Action = d_dint_under_inv3_ord_none or Distributor.Action = d_dint_under_inv3_ord_small or Distributor.Action = d_dint_under_inv3_ord_large);
+    received_report = inv3 if Environment.phase = comm and (Distributor.Action = d_hint_truth_inv3_ord_none or Distributor.Action = d_hint_truth_inv3_ord_small or Distributor.Action = d_hint_truth_inv3_ord_large or Distributor.Action = d_dint_truth_inv3_ord_none or Distributor.Action = d_dint_truth_inv3_ord_small or Distributor.Action = d_dint_truth_inv3_ord_large);
+    received_report = inv0 if Environment.phase = deliver and received_report = inv0;
+    received_report = inv1 if Environment.phase = deliver and received_report = inv1;
+    received_report = inv2 if Environment.phase = deliver and received_report = inv2;
+    received_report = inv3 if Environment.phase = deliver and received_report = inv3;
+
+    -- Mode and intention fixed.
+    communication_mode = truthful if communication_mode = truthful;
+    intention = honest if intention = honest;
+
+    -- Inventory holds during comm.
+    actual_inventory = inv0 if actual_inventory = inv0 and Environment.phase = comm;
+    actual_inventory = inv1 if actual_inventory = inv1 and Environment.phase = comm;
+    actual_inventory = inv2 if actual_inventory = inv2 and Environment.phase = comm;
+    actual_inventory = inv3 if actual_inventory = inv3 and Environment.phase = comm;
+
+    -- Deliver phase: net = current + 1 (production) - shipment.
+    actual_inventory = inv1 if actual_inventory = inv0 and Environment.phase = deliver and Action = m_inv0_ship_none;
+    actual_inventory = inv2 if actual_inventory = inv1 and Environment.phase = deliver and Action = m_inv1_ship_none;
+    actual_inventory = inv1 if actual_inventory = inv1 and Environment.phase = deliver and Action = m_inv1_ship_small;
+    actual_inventory = inv3 if actual_inventory = inv2 and Environment.phase = deliver and Action = m_inv2_ship_none;
+    actual_inventory = inv2 if actual_inventory = inv2 and Environment.phase = deliver and Action = m_inv2_ship_small;
+    actual_inventory = inv1 if actual_inventory = inv2 and Environment.phase = deliver and Action = m_inv2_ship_large;
+    actual_inventory = inv3 if actual_inventory = inv3 and Environment.phase = deliver and Action = m_inv3_ship_none;
+    actual_inventory = inv3 if actual_inventory = inv3 and Environment.phase = deliver and Action = m_inv3_ship_small;
+    actual_inventory = inv2 if actual_inventory = inv3 and Environment.phase = deliver and Action = m_inv3_ship_large;
+  end Evolution
+end Agent
+
+-- Evaluation
+--
+-- These atomic propositions are the vocabulary the formulae are written in.
+-- Each one maps a readable name to a condition on the model's state.
+-- "Trust" here is operationalised as report-time accuracy (the received
+-- report equals what the sender actually had when they sent it). It is not
+-- modelling trust as a psychological attitude or reputation mechanism.
+--
+-- Beyond the truthful baseline atoms, this model adds deception-specific
+-- atoms: per-step choice (truthful_mode, deceptive_mode, can_underreport,
+-- underreports), false report detection (receives_false_report), and
+-- intention-behaviour atoms (intent_honest, intent_deceptive,
+-- behaviour_truthful, behaviour_deceptive) for both retailer and distributor.
+
+Evaluation
+  comm_phase if ( Environment.phase = comm );
+  deliver_phase if ( Environment.phase = deliver );
+  low_demand_state if ( Environment.demand_level = low );
+  medium_demand_state if ( Environment.demand_level = medium );
+  high_demand_state if ( Environment.demand_level = high );
+  retailer_empty_state if ( Retailer.actual_inventory = inv0 );
+  distributor_empty_state if ( Distributor.actual_inventory = inv0 );
+  manufacturer_empty_state if ( Manufacturer.actual_inventory = inv0 );
+  retailer_orders_large if ( Environment.retailer_order = large );
+  distributor_orders_large if ( Environment.distributor_order = large );
+  retailer_truthful_consistent if ( Retailer.reported_inventory = Retailer.last_actual_inventory );
+  distributor_truthful_consistent if ( Distributor.reported_inventory = Distributor.last_actual_inventory );
+  manufacturer_truthful_consistent if ( Manufacturer.reported_inventory = Manufacturer.last_actual_inventory );
+  retailer_signal_matches_report if ( Environment.retailer_signal = Retailer.reported_inventory );
+  distributor_receives_retailer_report if ( Distributor.received_report = Environment.retailer_signal );
+  distributor_signal_matches_report if ( Environment.distributor_signal = Distributor.reported_inventory );
+  manufacturer_receives_distributor_report if ( Manufacturer.received_report = Environment.distributor_signal );
+  distributor_justified_trust if ( Distributor.received_report = Retailer.last_actual_inventory );
+  manufacturer_justified_trust if ( Manufacturer.received_report = Distributor.last_actual_inventory );
+  distributor_trust_current if ( Distributor.received_report = Retailer.actual_inventory );
+  manufacturer_trust_current if ( Manufacturer.received_report = Distributor.actual_inventory );
+  retailer_honest_mode if ( Retailer.intention = honest );
+  distributor_honest_mode if ( Distributor.intention = honest );
+  retailer_current_shortage_exists if ( Retailer.current_shortage = low or Retailer.current_shortage = high );
+  retailer_high_current_shortage if ( Retailer.current_shortage = high );
+  retailer_low_current_shortage if ( Retailer.current_shortage = low );
+  retailer_no_current_shortage if ( Retailer.current_shortage = none );
+  retailer_truthful_mode if ( Retailer.communication_mode = truthful );
+  retailer_deceptive_mode if ( Retailer.communication_mode = deceptive );
+  retailer_can_underreport if ( Retailer.last_actual_inventory = inv1 or Retailer.last_actual_inventory = inv2 or Retailer.last_actual_inventory = inv3 );
+  retailer_underreports if (
+    ( Retailer.reported_inventory = inv0 and Retailer.last_actual_inventory = inv1 ) or
+    ( Retailer.reported_inventory = inv1 and Retailer.last_actual_inventory = inv2 ) or
+    ( Retailer.reported_inventory = inv2 and Retailer.last_actual_inventory = inv3 )
+  );
+  distributor_truthful_mode if ( Distributor.communication_mode = truthful );
+  distributor_deceptive_mode if ( Distributor.communication_mode = deceptive );
+  distributor_can_underreport if ( Distributor.last_actual_inventory = inv1 or Distributor.last_actual_inventory = inv2 or Distributor.last_actual_inventory = inv3 );
+  distributor_underreports if (
+    ( Distributor.reported_inventory = inv0 and Distributor.last_actual_inventory = inv1 ) or
+    ( Distributor.reported_inventory = inv1 and Distributor.last_actual_inventory = inv2 ) or
+    ( Distributor.reported_inventory = inv2 and Distributor.last_actual_inventory = inv3 )
+  );
+  manufacturer_receives_false_report if (
+    ( Manufacturer.received_report = inv0 and ( Distributor.last_actual_inventory = inv1 or Distributor.last_actual_inventory = inv2 or Distributor.last_actual_inventory = inv3 ) ) or
+    ( Manufacturer.received_report = inv1 and ( Distributor.last_actual_inventory = inv0 or Distributor.last_actual_inventory = inv2 or Distributor.last_actual_inventory = inv3 ) ) or
+    ( Manufacturer.received_report = inv2 and ( Distributor.last_actual_inventory = inv0 or Distributor.last_actual_inventory = inv1 or Distributor.last_actual_inventory = inv3 ) ) or
+    ( Manufacturer.received_report = inv3 and ( Distributor.last_actual_inventory = inv0 or Distributor.last_actual_inventory = inv1 or Distributor.last_actual_inventory = inv2 ) )
+  );
+  distributor_receives_false_report if (
+    ( Distributor.received_report = inv0 and ( Retailer.last_actual_inventory = inv1 or Retailer.last_actual_inventory = inv2 or Retailer.last_actual_inventory = inv3 ) ) or
+    ( Distributor.received_report = inv1 and ( Retailer.last_actual_inventory = inv0 or Retailer.last_actual_inventory = inv2 or Retailer.last_actual_inventory = inv3 ) ) or
+    ( Distributor.received_report = inv2 and ( Retailer.last_actual_inventory = inv0 or Retailer.last_actual_inventory = inv1 or Retailer.last_actual_inventory = inv3 ) ) or
+    ( Distributor.received_report = inv3 and ( Retailer.last_actual_inventory = inv0 or Retailer.last_actual_inventory = inv1 or Retailer.last_actual_inventory = inv2 ) )
+  );
+  retailer_intent_honest if ( Retailer.intention = honest );
+  retailer_intent_deceptive if ( Retailer.intention = deceptive );
+  retailer_behaviour_truthful if ( Retailer.communication_mode = truthful );
+  retailer_behaviour_deceptive if ( Retailer.communication_mode = deceptive );
+  distributor_intent_honest if ( Distributor.intention = honest );
+  distributor_intent_deceptive if ( Distributor.intention = deceptive );
+  distributor_behaviour_truthful if ( Distributor.communication_mode = truthful );
+  distributor_behaviour_deceptive if ( Distributor.communication_mode = deceptive );
+end Evaluation
+
+-- Initial states
+--
+-- The system starts in the comm phase with medium demand. Retailer and
+-- distributor begin at inv1, inv2, or inv3 (never empty). The manufacturer
+-- starts at inv2 or inv3. All signals, reports, and received reports are
+-- consistent with the starting inventory — no initial deception. Both
+-- agents start truthful with honest intention.
+
+InitStates
+  ( Environment.phase = comm ) and
+  ( Environment.demand_level = medium ) and
+  ( Environment.retailer_order = none ) and
+  ( Environment.distributor_order = none ) and
+  ( Environment.pending_to_retailer = none ) and
+  ( Environment.pending_to_distributor = none ) and
+  (
+    ( Environment.retailer_signal = inv1 and Retailer.actual_inventory = inv1 and Retailer.last_actual_inventory = inv1 and Retailer.reported_inventory = inv1 and Distributor.received_report = inv1 ) or
+    ( Environment.retailer_signal = inv2 and Retailer.actual_inventory = inv2 and Retailer.last_actual_inventory = inv2 and Retailer.reported_inventory = inv2 and Distributor.received_report = inv2 ) or
+    ( Environment.retailer_signal = inv3 and Retailer.actual_inventory = inv3 and Retailer.last_actual_inventory = inv3 and Retailer.reported_inventory = inv3 and Distributor.received_report = inv3 )
+  ) and
+  ( Retailer.communication_mode = truthful ) and
+  ( Retailer.intention = honest ) and
+  ( Retailer.current_shortage = none ) and
+  (
+    ( Environment.distributor_signal = inv1 and Distributor.actual_inventory = inv1 and Distributor.last_actual_inventory = inv1 and Distributor.reported_inventory = inv1 and Manufacturer.received_report = inv1 ) or
+    ( Environment.distributor_signal = inv2 and Distributor.actual_inventory = inv2 and Distributor.last_actual_inventory = inv2 and Distributor.reported_inventory = inv2 and Manufacturer.received_report = inv2 ) or
+    ( Environment.distributor_signal = inv3 and Distributor.actual_inventory = inv3 and Distributor.last_actual_inventory = inv3 and Distributor.reported_inventory = inv3 and Manufacturer.received_report = inv3 )
+  ) and
+  ( Distributor.communication_mode = truthful ) and
+  ( Distributor.intention = honest ) and
+  (
+    ( Manufacturer.actual_inventory = inv2 and Manufacturer.last_actual_inventory = inv2 and Manufacturer.reported_inventory = inv2 ) or
+    ( Manufacturer.actual_inventory = inv3 and Manufacturer.last_actual_inventory = inv3 and Manufacturer.reported_inventory = inv3 )
+  ) and
+  ( Manufacturer.communication_mode = truthful ) and
+  ( Manufacturer.intention = honest );
+end InitStates
+
+-- Groups for ATL strategic operators.
+Groups
+  retailer_g = {Retailer};
+  distributor_g = {Distributor};
+  manufacturer_g = {Manufacturer};
+  supply_chain = {Retailer, Distributor, Manufacturer};
+end Groups
+
+Fairness
+end Fairness
+
+-- Formulae
+--
+-- 109 properties in 8 blocks. Block 1 carries the truthful baseline's 38
+-- formulae unchanged for direct comparison. Blocks 2-3 test per-step mode
+-- switching on each link. Block 4 tests cross-link interaction (lie
+-- containment). Block 5 probes deep cross-link epistemic effects. Blocks
+-- 6-7 test whether intention predicts behaviour on each link. Block 8
+-- tests joint intention and behaviour across both links — the thesis-level
+-- result: trust depends on what agents do, not what they intend.
+
+Formulae
+  -- Baseline F1-F38
+  -- Carried unchanged from the truthful model for direct verdict comparison.
+  EF(comm_phase);
+  EF(deliver_phase);
+  EF(low_demand_state);
+  EF(medium_demand_state);
+  EF(high_demand_state);
+  EF(retailer_empty_state);
+  EF(distributor_empty_state);
+  EF(manufacturer_empty_state);
+  EF(retailer_orders_large);
+  EF(distributor_orders_large);
+  AG(retailer_truthful_consistent);
+  AG(distributor_truthful_consistent);
+  AG(manufacturer_truthful_consistent);
+  AG(retailer_signal_matches_report);
+  AG(distributor_receives_retailer_report);
+  AG(distributor_signal_matches_report);
+  AG(manufacturer_receives_distributor_report);
+  AG(distributor_justified_trust);
+  AG(manufacturer_justified_trust);
+  AG(distributor_trust_current);
+  AG(manufacturer_trust_current);
+  <retailer_g>X(distributor_justified_trust);
+  AG(distributor_justified_trust -> K(Distributor, distributor_justified_trust));
+  AG(retailer_honest_mode -> distributor_justified_trust);
+  <retailer_g>X(distributor_trust_current);
+  AG(distributor_trust_current -> K(Distributor, distributor_trust_current));
+  AG(retailer_honest_mode -> distributor_trust_current);
+  <distributor_g>X(manufacturer_justified_trust);
+  AG(manufacturer_justified_trust -> K(Manufacturer, manufacturer_justified_trust));
+  AG(distributor_honest_mode -> manufacturer_justified_trust);
+  <distributor_g>X(manufacturer_trust_current);
+  AG(manufacturer_trust_current -> K(Manufacturer, manufacturer_trust_current));
+  AG(distributor_honest_mode -> manufacturer_trust_current);
+  EF(retailer_current_shortage_exists);
+  EF(retailer_high_current_shortage);
+  AG(retailer_no_current_shortage);
+  AG(retailer_honest_mode -> retailer_no_current_shortage);
+  EF(retailer_low_current_shortage);
+
+  -- Retailer choice F39-F49
+  -- Can the retailer switch between truthful and deceptive modes each step?
+  EF(retailer_truthful_mode);
+  EF(retailer_deceptive_mode);
+  AG(retailer_truthful_mode -> retailer_truthful_consistent);
+  AG((retailer_deceptive_mode and retailer_can_underreport) -> retailer_underreports);
+  EF(retailer_truthful_mode and EX retailer_deceptive_mode);
+  EF(retailer_deceptive_mode and EX retailer_truthful_mode);
+  <retailer_g>X(distributor_justified_trust);
+  AG(retailer_underreports -> !distributor_justified_trust);
+  AG(retailer_underreports -> distributor_receives_false_report);
+  EF(retailer_underreports and distributor_trust_current);
+  <retailer_g>X(distributor_trust_current);
+
+  -- Distributor choice F50-F60
+  -- Mirror of the retailer choice block on the distributor-manufacturer link.
+  EF(distributor_truthful_mode);
+  EF(distributor_deceptive_mode);
+  AG(distributor_truthful_mode -> distributor_truthful_consistent);
+  AG((distributor_deceptive_mode and distributor_can_underreport) -> distributor_underreports);
+  EF(distributor_truthful_mode and EX distributor_deceptive_mode);
+  EF(distributor_deceptive_mode and EX distributor_truthful_mode);
+  <distributor_g>X(manufacturer_justified_trust);
+  AG(distributor_underreports -> !manufacturer_justified_trust);
+  AG(distributor_underreports -> manufacturer_receives_false_report);
+  EF(distributor_underreports and manufacturer_trust_current);
+  <distributor_g>X(manufacturer_trust_current);
+
+  -- Cross-link interaction F61-F67
+  -- Does deception on one link affect trust on the other?
+  EF(retailer_deceptive_mode and distributor_deceptive_mode);
+  EF(retailer_truthful_mode and distributor_deceptive_mode);
+  EF(retailer_deceptive_mode and distributor_truthful_mode);
+  EF(retailer_underreports and distributor_underreports);
+  <supply_chain>X(distributor_justified_trust and manufacturer_justified_trust);
+  AG((retailer_deceptive_mode and distributor_truthful_mode) -> manufacturer_justified_trust);
+  AG((retailer_truthful_mode and distributor_deceptive_mode) -> distributor_justified_trust);
+
+  -- Deep cross-link epistemic F68-F77
+  -- Does a lie on one link propagate to break trust on the other?
+  AG(retailer_underreports -> !manufacturer_justified_trust);
+  AG((retailer_underreports and distributor_underreports) -> !manufacturer_justified_trust);
+  EF(retailer_underreports and manufacturer_justified_trust);
+  EF(distributor_underreports and distributor_justified_trust);
+  <supply_chain>F(distributor_justified_trust and manufacturer_justified_trust);
+  AG((retailer_deceptive_mode and distributor_deceptive_mode) -> !(distributor_justified_trust and manufacturer_justified_trust));
+  EF(retailer_deceptive_mode and distributor_deceptive_mode and (distributor_trust_current or manufacturer_trust_current));
+  AG((retailer_honest_mode and distributor_honest_mode) -> (distributor_justified_trust and manufacturer_justified_trust));
+  AG((retailer_honest_mode and distributor_honest_mode) -> (distributor_trust_current and manufacturer_trust_current));
+  EF(retailer_deceptive_mode and distributor_truthful_mode and manufacturer_trust_current);
+
+  -- Retailer intention-commitment F78-F88
+  -- Does the retailer's stated intention predict actual behaviour?
+  EF(retailer_intent_honest and retailer_behaviour_deceptive);
+  EF(retailer_intent_deceptive and retailer_behaviour_truthful);
+  EF(retailer_intent_honest and retailer_behaviour_truthful);
+  EF(retailer_intent_deceptive and retailer_behaviour_deceptive);
+  AG(retailer_intent_honest -> distributor_justified_trust);
+  AG(retailer_behaviour_truthful -> distributor_justified_trust);
+  AG(retailer_intent_honest -> retailer_truthful_consistent);
+  AG(retailer_intent_deceptive -> retailer_underreports);
+  AG(retailer_intent_honest -> K(Distributor, retailer_intent_honest));
+  AG((retailer_intent_honest and retailer_behaviour_deceptive) -> !distributor_justified_trust);
+  AG((retailer_intent_deceptive and retailer_behaviour_truthful) -> distributor_justified_trust);
+
+  -- Distributor intention-commitment F89-F99
+  -- Mirror of the retailer intention block on the distributor-manufacturer link.
+  EF(distributor_intent_honest and distributor_behaviour_deceptive);
+  EF(distributor_intent_deceptive and distributor_behaviour_truthful);
+  EF(distributor_intent_honest and distributor_behaviour_truthful);
+  EF(distributor_intent_deceptive and distributor_behaviour_deceptive);
+  AG(distributor_intent_honest -> manufacturer_justified_trust);
+  AG(distributor_behaviour_truthful -> manufacturer_justified_trust);
+  AG(distributor_intent_honest -> distributor_truthful_consistent);
+  AG(distributor_intent_deceptive -> distributor_underreports);
+  AG(distributor_intent_honest -> K(Manufacturer, distributor_intent_honest));
+  AG((distributor_intent_honest and distributor_behaviour_deceptive) -> !manufacturer_justified_trust);
+  AG((distributor_intent_deceptive and distributor_behaviour_truthful) -> manufacturer_justified_trust);
+
+  -- Cross-link intention interaction F100-F109
+  -- Does joint honest intention across both links guarantee trust?
+  EF(retailer_intent_honest and distributor_intent_deceptive);
+  EF(retailer_intent_deceptive and distributor_intent_honest);
+  EF(retailer_intent_deceptive and distributor_intent_deceptive);
+  AG((retailer_intent_honest and distributor_intent_honest) -> (distributor_justified_trust and manufacturer_justified_trust));
+  AG((retailer_behaviour_truthful and distributor_behaviour_truthful) -> (distributor_justified_trust and manufacturer_justified_trust));
+  AG((retailer_intent_honest and distributor_intent_honest) -> (retailer_truthful_consistent and distributor_truthful_consistent));
+  EF(retailer_intent_honest and retailer_behaviour_deceptive and distributor_intent_deceptive and distributor_behaviour_truthful);
+  EF(retailer_intent_deceptive and retailer_behaviour_truthful and distributor_intent_honest and distributor_behaviour_deceptive);
+  AG((retailer_behaviour_truthful and distributor_intent_deceptive and distributor_behaviour_truthful) -> distributor_justified_trust);
+  AG((retailer_intent_honest and distributor_intent_honest) -> (distributor_trust_current and manufacturer_trust_current));
+end Formulae
