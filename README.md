@@ -102,9 +102,7 @@ Formula numbers are consistent across models — F1–F38 in every model corresp
 
 ## References
 
-- Akintunde, M. E., Lomuscio, A., Maganti, L., & Pirovano, E. (2024). Verification of multi-agent systems with knowledge and abilities. *Artificial Intelligence*, 329.
-- Alur, R., Henzinger, T. A., & Kupferman, O. (2002). Alternating-time temporal logic. *Journal of the ACM*, 49(5), 672–713.
-- Lomuscio, A., Qu, H., & Raimondi, F. (2017). MCMAS: An open-source model checker for the verification of multi-agent systems. *International Journal on Software Tools for Technology Transfer*, 19(1), 9–30.
+For the full reference list, see the Analysis Report in `results/Analysis_Report.pdf`.
 
 ## Licence
 
