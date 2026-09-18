@@ -685,3 +685,4 @@ Formulae
   AG(retailer_honest_mode -> retailer_no_current_shortage);
   EF(retailer_low_current_shortage);
 end Formulae
+
