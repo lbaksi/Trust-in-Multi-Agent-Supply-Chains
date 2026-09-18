@@ -12,7 +12,10 @@ The models address three research questions:
 2. Under what conditions can one supply-chain agent justifiably trust another when communicated information may be truthful, withheld, or deceptive?
 3. How does including intention in the model affect both the meaning and the tractability of trust verification in the supply-chain setting?
 
-Trust is formalised as report-time accuracy (the received report matches the sender's actual inventory when they sent it), following the ability–knowledge–intention framework from Akintunde et al. (2024).
+Trust is formalised in two ways, following the ability–knowledge–intention framework from Akintunde et al. (2024):
+
+- **Report-time trust (justified trust):** the received report matches the sender's actual inventory at the moment of reporting. This captures whether the communication was accurate when sent.
+- **Current-accuracy trust:** the received report matches the sender's current inventory at the time of observation. This captures whether the information is still accurate after time has passed — and is expected to fail even under truthful communication, because inventory changes between reports (information lag).
 
 ## Models
 
@@ -36,8 +39,8 @@ Inventory is abstracted into four bands (`inv0`–`inv3`). Demand consumes 1/2/3
 
 ### Key concepts
 
-- **Report-time trust:** the received report matches the sender's actual inventory at the moment of reporting.
-- **Current-accuracy trust:** the received report matches the sender's *current* inventory (expected to fail due to information lag).
+- **Report-time trust (justified trust):** the received report matches the sender's actual inventory at the moment of reporting. This is the primary trust measure — it captures whether the sender was honest when they communicated.
+- **Current-accuracy trust:** the received report matches the sender's *current* inventory. This is expected to fail even under truthful communication, because inventory changes between report cycles (information lag). The separation between these two trust notions is central to the thesis — it distinguishes trust failures caused by deception from those caused by the passage of time.
 - **Intention vs behaviour:** in the deceptive and withheld models, each agent's intention (honest/deceptive) is independent of its actual communication behaviour. An honest-intending agent can lie; a deceptive-intending agent can tell the truth. This decoupling is the mechanism that tests whether trust tracks intention or behaviour.
 
 ## Running the models
