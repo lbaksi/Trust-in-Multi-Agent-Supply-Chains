@@ -903,3 +903,4 @@ Formulae
   AG((retailer_behaviour_truthful and distributor_intent_deceptive and distributor_behaviour_truthful) -> distributor_justified_trust);
   AG((retailer_intent_honest and distributor_intent_honest) -> (distributor_trust_current and manufacturer_trust_current));
 end Formulae
+
