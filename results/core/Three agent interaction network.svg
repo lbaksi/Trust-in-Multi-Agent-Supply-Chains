@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="445" viewBox="0 0 1100 445" role="img" aria-labelledby="title desc">
+  <title id="title">The three-tier supply chain</title>
+  <desc id="desc">The Retailer sends its order and stock report to the Distributor, and the Distributor sends its own order and stock report to the Manufacturer, during communication. During delivery the Manufacturer dispatches shipments to the Distributor and the Distributor dispatches shipments to the Retailer. Shipments arrive at the following delivery.</desc>
+  <defs>
+    <marker id="communication" viewBox="0 0 10 10" markerWidth="8" markerHeight="8" refX="9" refY="5" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#356584"/>
+    </marker>
+    <marker id="shipment" viewBox="0 0 10 10" markerWidth="8" markerHeight="8" refX="9" refY="5" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#367458"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: Helvetica, Arial, sans-serif; fill: #202f3c; }
+    .title { font-size: 33px; font-weight: bold; }
+    .subtitle, .note { font-size: 21px; }
+    .agent { font-size: 27px; font-weight: bold; }
+    .role, .link { font-size: 19px; }
+    .outgoing { fill: #2a5876; }
+    .incoming { fill: #2b664b; }
+    .legend { font-size: 22px; font-weight: bold; }
+    .node { fill: #f0f4f6; stroke: #61798a; stroke-width: 1.4; }
+    .message { stroke: #356584; stroke-width: 2.6; marker-end: url(#communication); }
+    .goods { stroke: #367458; stroke-width: 2.6; marker-end: url(#shipment); }
+  </style>
+  <rect width="1100" height="445" fill="#fff"/>
+  <text x="30" y="45" class="title">The three-tier supply chain</text>
+  <text x="30" y="77" class="subtitle">Interactions shared by M1 Truthful, M2 Deceptive and M3 Withheld</text>
+
+  <rect x="30" y="148" width="204" height="108" class="node"/>
+  <rect x="448" y="148" width="204" height="108" class="node"/>
+  <rect x="866" y="148" width="204" height="108" class="node"/>
+  <g text-anchor="middle">
+    <text x="132" y="196" class="agent">Retailer</text>
+    <text x="132" y="223" class="role">Serves demand</text>
+    <text x="550" y="196" class="agent">Distributor</text>
+    <text x="550" y="223" class="role">Supplies the Retailer</text>
+    <text x="968" y="196" class="agent">Manufacturer</text>
+    <text x="968" y="223" class="role">Produces stock</text>
+
+    <text x="341" y="123" class="link outgoing">Retailer order</text>
+    <text x="341" y="146" class="link outgoing">and stock report</text>
+    <text x="759" y="123" class="link outgoing">Distributor order</text>
+    <text x="759" y="146" class="link outgoing">and stock report</text>
+    <text x="341" y="275" class="link incoming">Shipment to Retailer</text>
+    <text x="759" y="275" class="link incoming">Shipment to Distributor</text>
+  </g>
+  <line x1="234" y1="170" x2="447" y2="170" class="message"/>
+  <line x1="652" y1="170" x2="865" y2="170" class="message"/>
+  <line x1="448" y1="238" x2="235" y2="238" class="goods"/>
+  <line x1="866" y1="238" x2="653" y2="238" class="goods"/>
+
+  <line x1="30" y1="308" x2="1070" y2="308" stroke="#cdd4d9"/>
+  <line x1="30" y1="339" x2="61" y2="339" class="message"/>
+  <text x="76" y="346" class="legend">Communication</text>
+  <text x="264" y="346" class="note">The Retailer and Distributor choose their orders and reports simultaneously.</text>
+  <line x1="61" y1="378" x2="30" y2="378" class="goods"/>
+  <text x="76" y="385" class="legend">Delivery</text>
+  <text x="264" y="385" class="note">The Distributor and Manufacturer dispatch goods, which arrive at the next delivery.</text>
+  <text x="30" y="421" class="note">The Environment alternates the phases and updates demand.</text>
+</svg>

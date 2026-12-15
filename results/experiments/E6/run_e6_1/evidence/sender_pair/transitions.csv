@@ -1,0 +1,8 @@
+From trace state,To trace state,Kind,Label
+0,1,Joint action,<env_comm_med_ord_none;r_dint_inv3;d_dint_under_inv3_ord_none;m_inv3_ship_none>
+1,2,Joint action,<env_del_med_low;r_hint_inv0;d_dint_truth_inv3_ord_none;m_inv3_ship_none>
+2,3,Joint action,<env_comm_low_ord_small;r_dint_inv3;d_hint_truth_inv3_ord_none;m_inv3_ship_none>
+3,4,Joint action,<env_del_low_low;r_hint_inv0;d_hint_truth_inv3_ord_none;m_inv3_ship_none>
+4,5,Joint action,<env_comm_low_ord_large;r_dint_inv0;d_dint_under_inv2_ord_small;m_inv3_ship_none>
+5,6,Joint action,<env_del_low_low;r_hint_inv0;d_hint_under_inv2_ord_large;m_inv3_ship_small>
+6,7,Same observations,Retailer

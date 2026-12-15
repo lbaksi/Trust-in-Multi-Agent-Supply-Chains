@@ -1,0 +1,119 @@
+************************************************************************
+                       MCMAS v1.3.0 
+
+ This software comes with ABSOLUTELY NO WARRANTY, to the extent
+ permitted by applicable law. 
+
+ Please check http://vas.doc.ic.ac.uk/tools/mcmas/ for the latest release.
+ Please send any feedback to <mcmas@imperial.ac.uk>
+************************************************************************
+
+Command line: /Users/lalebaksi/Downloads/mcmas-1.3.0/mcmas -v 2 -u -k -atlk 0 M2_I05_I06.ispl
+
+M2_I05_I06.ispl has been parsed successfully.
+Global syntax checking...
+1
+1
+1
+Done
+Encoding BDD parameters...
+
+  Building BDDs variables...Done: 45 for local states, 17 for actions.
+Building partial transition relation...
+
+      Processing Environment: protocol... done, evolution...done, local transition relation...done. 0.008 seconds
+      Processing Retailer: protocol... done, evolution...done, local transition relation...done. 0.002 seconds
+      Processing Distributor: protocol... done, evolution...done, local transition relation...done. 0.009 seconds
+      Processing Manufacturer: protocol... done, evolution...done, local transition relation...done. 0.012 seconds
+It took 0.031 seconds to encode transition relation.
+Building BDD for initial states...
+It took 0 seconds to encode initial states.
+Building reachable state space...
+    Computing depth 1
+    Computing depth 2
+    Computing depth 3
+    Computing depth 4
+    Computing depth 5
+    Computing depth 6
+    Computing depth 7
+    Computing depth 8
+    Computing depth 9
+    Computing depth 10
+    Computing depth 11
+    Computing depth 12
+    Computing depth 13
+    Computing depth 14
+    Computing depth 15
+    Computing depth 16
+    Computing depth 17
+    Computing depth 18
+    Computing depth 19
+    Computing depth 20
+    Computing depth 21
+    Computing depth 22
+    Computing depth 23
+    Computing depth 24
+    Computing depth 25
+    Computing depth 26
+    Computing depth 27
+It took 0.538 seconds to generate state space.
+There is no deadlock state in the model!
+Checking formulae...
+Verifying properties...
+  Formula number 1: (AG (retailer_intent_honest -> K(Distributor, retailer_intent_honest))), is FALSE in the model
+  time for checking formula 1 = 0.008
+  Formula number 2: (AG (distributor_intent_honest -> K(Manufacturer, distributor_intent_honest))), is FALSE in the model
+  time for checking formula 2 = 0.002
+done, 2 formulae successfully read and checked
+time for model checking = 0.01
+execution time = 0.589
+number of reachable states = 10726
+BDD memory in use = 13602560
+**** CUDD modifiable parameters ****
+Hard limit for cache size: 699050
+Cache hit threshold for resizing: 30%
+Garbage collection enabled: yes
+Limit for fast unique table growth: 419430
+Maximum number of variables sifted per reordering: 1000
+Maximum number of variable swaps per reordering: 2000000
+Maximum growth while sifting a variable: 1.2
+Dynamic reordering of BDDs enabled: no
+Default BDD reordering method: 14
+Dynamic reordering of ZDDs enabled: no
+Default ZDD reordering method: 4
+Realignment of ZDDs to BDDs enabled: no
+Realignment of BDDs to ZDDs enabled: no
+Dead nodes counted in triggering reordering: no
+Group checking criterion: 7
+Recombination threshold: 0
+Symmetry violation threshold: 0
+Arc violation threshold: 0
+GA population size: 0
+Number of crossovers for GA: 0
+Next reordering threshold: 26354
+**** CUDD non-modifiable parameters ****
+Memory in use: 13602560
+Peak number of nodes: 131838
+Peak number of live nodes: 31964
+Number of BDD variables: 107
+Number of ZDD variables: 0
+Number of cache entries: 262144
+Number of cache look-ups: 432816
+Number of cache hits: 151954
+Number of cache insertions: 281541
+Number of cache collisions: 47723
+Number of cache deletions: 131840
+Cache used slots = 65.08% (expected 39.46%)
+Soft limit for cache size: 228352
+Number of buckets in unique table: 57088
+Used buckets in unique table: 82.55% (expected 82.39%)
+Number of BDD and ADD nodes: 130860
+Number of ZDD nodes: 0
+Number of dead BDD and ADD nodes: 113726
+Number of dead ZDD nodes: 0
+Total number of nodes allocated: 274963
+Total number of nodes reclaimed: 349486
+Garbage collections so far: 7
+Time for garbage collection: 0.00 sec
+Reorderings so far: 7
+Time for reordering: 0.00 sec

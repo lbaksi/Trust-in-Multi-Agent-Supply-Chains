@@ -1,0 +1,14 @@
+Agent,Field,Trace state 0,Trace state 1,Distributor observes
+Environment,phase,comm,comm,Yes
+Environment,retailer_signal,inv3,inv3,Yes
+Environment,retailer_order,none,none,Yes
+Environment,pending_to_retailer,none,none,Yes
+Environment,pending_to_distributor,none,none,Yes
+Environment,retailer_declared_goal,accuracy,accuracy,Yes
+Distributor,actual_inventory,inv3,inv3,Yes
+Distributor,last_actual_inventory,inv3,inv3,Yes
+Distributor,reported_inventory,inv3,inv3,Yes
+Distributor,received_report,inv3,inv3,Yes
+Distributor,communication_mode,truthful,truthful,Yes
+Distributor,intention,honest,honest,Yes
+Retailer,actual_reporting_goal,accuracy,larger_order,No

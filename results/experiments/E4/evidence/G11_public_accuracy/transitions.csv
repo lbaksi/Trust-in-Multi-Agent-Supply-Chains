@@ -1,0 +1,6 @@
+Kind,Core source,Core destination,Joint action,Report-time accuracy
+MCMAS counterexample,0,31,<env_comm_med;r_hint_inv2_ord_none;d_dint_under_inv3_ord_none;m_inv3_ship_none>,FALSE
+All outcomes for the chosen accurate Retailer action,0,20,<env_comm_med;r_dint_inv3_ord_none;d_dint_under_inv3_ord_none;m_inv3_ship_none>,TRUE
+All outcomes for the chosen accurate Retailer action,0,23,<env_comm_med;r_dint_inv3_ord_none;d_hint_truth_inv3_ord_none;m_inv3_ship_none>,TRUE
+All outcomes for the chosen accurate Retailer action,0,24,<env_comm_med;r_dint_inv3_ord_none;d_hint_under_inv3_ord_none;m_inv3_ship_none>,TRUE
+All outcomes for the chosen accurate Retailer action,0,32,<env_comm_med;r_dint_inv3_ord_none;d_dint_truth_inv3_ord_none;m_inv3_ship_none>,TRUE

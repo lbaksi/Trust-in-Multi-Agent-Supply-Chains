@@ -1,0 +1,17 @@
+Model,Link,Intention label,Reporting mode,Accurate states,Inaccurate states,Total states
+M2 Deceptive,Retailer → Distributor,deceptive,deceptive,0,2924,2924
+M2 Deceptive,Retailer → Distributor,deceptive,truthful,5476,0,5476
+M2 Deceptive,Retailer → Distributor,honest,deceptive,0,2924,2924
+M2 Deceptive,Retailer → Distributor,honest,truthful,5494,0,5494
+M2 Deceptive,Distributor → Manufacturer,deceptive,deceptive,0,3834,3834
+M2 Deceptive,Distributor → Manufacturer,deceptive,truthful,4566,0,4566
+M2 Deceptive,Distributor → Manufacturer,honest,deceptive,0,3834,3834
+M2 Deceptive,Distributor → Manufacturer,honest,truthful,4584,0,4584
+M3 Withheld,Retailer → Distributor,deceptive,communicating,5948,0,5948
+M3 Withheld,Retailer → Distributor,deceptive,withholding,0,5948,5948
+M3 Withheld,Retailer → Distributor,honest,communicating,5966,0,5966
+M3 Withheld,Retailer → Distributor,honest,withholding,0,5948,5948
+M3 Withheld,Distributor → Manufacturer,deceptive,communicating,5948,0,5948
+M3 Withheld,Distributor → Manufacturer,deceptive,withholding,0,5948,5948
+M3 Withheld,Distributor → Manufacturer,honest,communicating,5966,0,5966
+M3 Withheld,Distributor → Manufacturer,honest,withholding,0,5948,5948

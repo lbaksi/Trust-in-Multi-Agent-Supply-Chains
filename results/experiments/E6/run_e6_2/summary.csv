@@ -1,0 +1,4 @@
+Variant,Reachable states,Retailer always knows exact stock,Honest error reachable,Both senders always honest,Distributor always rules out a lie after a mistake,Distributor always considers a lie possible after a mistake
+current_mixed,10726,TRUE,FALSE,FALSE,TRUE,TRUE
+lagged_mixed,18028,FALSE,TRUE,FALSE,FALSE,FALSE
+lagged_honest,2317,FALSE,TRUE,TRUE,TRUE,FALSE

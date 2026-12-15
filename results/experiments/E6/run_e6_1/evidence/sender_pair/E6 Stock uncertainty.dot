@@ -1,0 +1,19 @@
+digraph evidence {
+  graph [bgcolor="white", pad=".24", nodesep=".28", ranksep=".40", labelloc=t, labeljust=l, fontname="Helvetica",
+    label=<<TABLE BORDER="0" CELLSPACING="0" CELLPADDING="2"><TR><TD ALIGN="LEFT"><B><FONT POINT-SIZE="21">E6. The Retailer cannot distinguish two stock levels</FONT></B></TD></TR><TR><TD ALIGN="LEFT">Lagged stock reading, Retailer observations</TD></TR><TR><TD ALIGN="LEFT"><FONT COLOR="#812830"><B>The Retailer knows it has inv0 whenever it does: FALSE</B></FONT></TD></TR><TR><TD HEIGHT="7"></TD></TR></TABLE>>];
+  node [shape=plain, fontname="Helvetica", fontsize=12, fontcolor="#202F3C"];
+  edge [fontname="Helvetica", fontsize=10, color="#647C90", fontcolor="#42596B", arrowsize=.7];
+  s0 [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8" COLOR="#597460" BGCOLOR="#E1F3E6">
+    <TR><TD WIDTH="245" ALIGN="LEFT"><B>Trace state 6</B></TD></TR><HR/>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT">Observed reading: inv0<BR ALIGN="LEFT"/>Physical stock: inv0</TD></TR>
+    </TABLE>>];
+  s1 [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8" COLOR="#9B4047" BGCOLOR="#FFE2E2">
+    <TR><TD WIDTH="245" ALIGN="LEFT"><B>Trace state 7</B></TD></TR><HR/>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT">Observed reading: inv0<BR ALIGN="LEFT"/>Physical stock: inv1</TD></TR>
+    </TABLE>>];
+  s0 -> s1 [label="Same Retailer observations", style=dotted, dir=none];
+  notes [label=<<TABLE BORDER="0" CELLSPACING="0" CELLPADDING="2"><TR><TD ALIGN="LEFT"><B>How to read the map</B></TD></TR><TR><TD ALIGN="LEFT">The dotted line links two reachable states the observer cannot distinguish.</TD></TR><TR><TD ALIGN="LEFT">The table lists every observation and the hidden values that differ.</TD></TR></TABLE>>, fontsize=10, fontcolor="#42596B"];
+  s1 -> notes [style=invis];
+}

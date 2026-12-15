@@ -1,0 +1,9 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+/results/**/model.dot
+/results/**/model.info
+/results/core/run_core_2/
+/results/core/rebuilt_maps/
+/results/core/rebuilt_tables/
+/results/experiments/E1/run_e1_3/

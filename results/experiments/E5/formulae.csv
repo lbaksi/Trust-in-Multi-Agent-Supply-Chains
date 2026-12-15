@@ -1,0 +1,29 @@
+Model,Property,Formula number,Sender,Receiver,Purpose,ISPL
+M2,E5-R01,1,Retailer,Distributor,Honest intention always implies report-time accuracy,AG(retailer_intent_honest -> distributor_justified_trust)
+M2,E5-R02,2,Retailer,Distributor,After an accurate report the receiver never knows the intention is honest,"AG((report_just_sent and distributor_justified_trust) -> !K(Distributor, retailer_intent_honest))"
+M2,E5-R03,3,Retailer,Distributor,After reporting the receiver never knows the intention is deceptive,"AG(report_just_sent -> !K(Distributor, !retailer_intent_honest))"
+M2,E5-R04,4,Retailer,Distributor,Every inaccurate or missing report reveals deceptive intention,"AG((report_just_sent and !distributor_justified_trust) -> K(Distributor, !retailer_intent_honest))"
+M2,E5-R05,5,Retailer,Distributor,An accurate report is unreachable after communication,AG(!(report_just_sent and distributor_justified_trust))
+M2,E5-R06,6,Retailer,Distributor,An inaccurate or missing report is unreachable after communication,AG(!(report_just_sent and !distributor_justified_trust))
+M2,E5-D01,7,Distributor,Manufacturer,Honest intention always implies report-time accuracy,AG(distributor_intent_honest -> manufacturer_justified_trust)
+M2,E5-D02,8,Distributor,Manufacturer,After an accurate report the receiver never knows the intention is honest,"AG((report_just_sent and manufacturer_justified_trust) -> !K(Manufacturer, distributor_intent_honest))"
+M2,E5-D03,9,Distributor,Manufacturer,After reporting the receiver never knows the intention is deceptive,"AG(report_just_sent -> !K(Manufacturer, !distributor_intent_honest))"
+M2,E5-D04,10,Distributor,Manufacturer,Every inaccurate or missing report reveals deceptive intention,"AG((report_just_sent and !manufacturer_justified_trust) -> K(Manufacturer, !distributor_intent_honest))"
+M2,E5-D05,11,Distributor,Manufacturer,An accurate report is unreachable after communication,AG(!(report_just_sent and manufacturer_justified_trust))
+M2,E5-D06,12,Distributor,Manufacturer,An inaccurate or missing report is unreachable after communication,AG(!(report_just_sent and !manufacturer_justified_trust))
+M3,E5-R01,1,Retailer,Distributor,Honest intention always implies report-time accuracy,AG(retailer_intent_honest -> distributor_justified_trust)
+M3,E5-R02,2,Retailer,Distributor,After an accurate report the receiver never knows the intention is honest,"AG((report_just_sent and distributor_justified_trust) -> !K(Distributor, retailer_intent_honest))"
+M3,E5-R03,3,Retailer,Distributor,After reporting the receiver never knows the intention is deceptive,"AG(report_just_sent -> !K(Distributor, !retailer_intent_honest))"
+M3,E5-R04,4,Retailer,Distributor,Every inaccurate or missing report reveals deceptive intention,"AG((report_just_sent and !distributor_justified_trust) -> K(Distributor, !retailer_intent_honest))"
+M3,E5-R05,5,Retailer,Distributor,An accurate report is unreachable after communication,AG(!(report_just_sent and distributor_justified_trust))
+M3,E5-R06,6,Retailer,Distributor,An inaccurate or missing report is unreachable after communication,AG(!(report_just_sent and !distributor_justified_trust))
+M3,E5-R07,7,Retailer,Distributor,Every missing report reveals deceptive intention,"AG((report_just_sent and report_missing_at_distributor) -> K(Distributor, !retailer_intent_honest))"
+M3,E5-R08,8,Retailer,Distributor,A missing report is unreachable after communication,AG(!(report_just_sent and report_missing_at_distributor))
+M3,E5-D01,9,Distributor,Manufacturer,Honest intention always implies report-time accuracy,AG(distributor_intent_honest -> manufacturer_justified_trust)
+M3,E5-D02,10,Distributor,Manufacturer,After an accurate report the receiver never knows the intention is honest,"AG((report_just_sent and manufacturer_justified_trust) -> !K(Manufacturer, distributor_intent_honest))"
+M3,E5-D03,11,Distributor,Manufacturer,After reporting the receiver never knows the intention is deceptive,"AG(report_just_sent -> !K(Manufacturer, !distributor_intent_honest))"
+M3,E5-D04,12,Distributor,Manufacturer,Every inaccurate or missing report reveals deceptive intention,"AG((report_just_sent and !manufacturer_justified_trust) -> K(Manufacturer, !distributor_intent_honest))"
+M3,E5-D05,13,Distributor,Manufacturer,An accurate report is unreachable after communication,AG(!(report_just_sent and manufacturer_justified_trust))
+M3,E5-D06,14,Distributor,Manufacturer,An inaccurate or missing report is unreachable after communication,AG(!(report_just_sent and !manufacturer_justified_trust))
+M3,E5-D07,15,Distributor,Manufacturer,Every missing report reveals deceptive intention,"AG((report_just_sent and report_missing_at_manufacturer) -> K(Manufacturer, !distributor_intent_honest))"
+M3,E5-D08,16,Distributor,Manufacturer,A missing report is unreachable after communication,AG(!(report_just_sent and report_missing_at_manufacturer))

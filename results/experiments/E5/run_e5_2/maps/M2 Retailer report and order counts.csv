@@ -1,0 +1,11 @@
+Model variant,Received report,Stored order,Underreport states,Known deceptive states
+independent,inv0,large,672,0
+independent,inv0,small,672,0
+independent,inv1,none,176,0
+independent,inv1,small,176,0
+independent,inv2,none,48,0
+honest_reports_accurately,inv0,large,260,6
+honest_reports_accurately,inv0,small,260,260
+honest_reports_accurately,inv1,none,68,68
+honest_reports_accurately,inv1,small,68,0
+honest_reports_accurately,inv2,none,18,0

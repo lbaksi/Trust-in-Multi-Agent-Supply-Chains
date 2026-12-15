@@ -1,0 +1,90 @@
+Experiment review
+7 December 2026
+
+E1. Controlled reporting (RQ2)
+
+The corrected review model is built from models/M2_Deceptive_core.ispl. It keeps
+the corrected stock, shipment, report and order updates. From the earlier E1
+model it takes the deterministic protocols, the four initial configurations,
+the stage counter and the 40 configuration checks. The 40 checks retain their
+October targets so verdict changes are visible. The earlier 121 full-model
+formulae and 21 mixed-configuration diagnostics are omitted from this review.
+
+All four configurations start from Retailer inv2, Distributor inv2 and
+Manufacturer inv3. The phase is communication, demand is medium throughout and
+orders and shipments start empty. The first report is either inv2 or inv1.
+Later reports are accurate. The order-based policy uses the stored Retailer
+order and the signal-based policy uses the stored Retailer report. Both read
+the source state. The four configurations are a controlled experiment. The
+three core models retain all 18 starts.
+
+MCMAS gives 70 reachable states and no deadlocks. The audit checked 70 labelled
+transitions, all four starts, both policies and all 40 verdicts against the
+exported states. The earlier graph had 102 reachable states. All 16 stage
+reachability checks pass in the corrected run.
+
+The report changes the stored Distributor order at step 3 under the
+signal-based policy, from small to large. The Manufacturer dispatch at step 4
+changes from small to large. At step 6 the Distributor has inv1 or inv2 and the
+Manufacturer has inv2 or inv1, respectively. The order-based pair has the same
+physical outcomes through step 6. Its Distributor stock at step 6 is inv1 in
+both arms, compared with inv0 in the October result. All four configurations
+now record low Retailer shortage at step 6 (one unit). This is a change from the
+October result and is the same in both reporting arms of each policy.
+
+E2. Private goal and influence attempt (RQ3)
+
+Rebuilt from the corrected E1 controls on 7 December 2026. The six models and
+14 checks per model are in E2. All 84 earlier verdicts are reproduced and match
+an audit of the exported paths and observations. The attempt leads to a larger
+order only under the signal-based policy. With both goals enabled, the Distributor
+cannot distinguish the initial goals. Both policies reproduce the corrected E1
+physical outcomes, including one unit of Retailer shortage at step 6.
+
+E3. Removing private intention labels (RQ3)
+
+Rebuilt from corrected M2 and M3 on 7 December 2026. All six variants use
+C01 to C21 plus I03 and I04. All 30 timed runs match the corrected core
+verdicts with no deadlocks. After removing the intention variables,
+reachable states fall from 16,818 to 4,218 in M2 and from 23,810 to 5,966 in M3.
+Merging paired action labels reduces the labelled transitions and leaves
+the same reachable states. Both ablated exports match the projected core
+graphs. E3 contains the runtime and BDD memory ranges and all run logs.
+The October 85-property workload and benchmarks are historical evidence.
+
+E4. Public goals and bounded actual trust (RQ1 and RQ3)
+
+Rebuilt from all three corrected core models on 7 December 2026. The 15
+variants match all 180 historical verdicts, including the 18 vacuous TRUE
+instances. The new G04 and G11 maps check the Distributor observation pair
+and an inaccurate report alongside a choice which ensures accuracy. The
+four M2 benchmark workloads were repeated across five sequential rounds.
+The updated E4 models, verdicts, traces and benchmark are in E4.
+
+E5. Intention constrains reporting (RQ3)
+
+Built from corrected M2 and M3 on 7 December 2026. All 56 MCMAS verdicts
+match the independent audit. Honest intention now implies report-time
+accuracy on both links. Each missing report in M3 reveals deceptive intent.
+In M2, some underreports reveal deception because the observed order rules
+out an accurate report. Others remain compatible with an honest report.
+An accurate report never reveals honest intent in the checked post-report
+states. The physical states and transitions match the corrected controls.
+See E5 for both observation examples and the full results.
+
+E6. Honest reporting mistakes (RQ3)
+
+Built from the Deceptive E5 variant with a current-reading control and two
+lagged-reading variants. The Retailer observes the reading in the report
+protocol. Physical stock and replenishment decisions stay with Environment.
+The 27 checks and three verified traces show that the lag leaves stock
+uncertain, both senders can stay honest while an inaccurate report occurs,
+and the Distributor can see identical observations after an honest mistake
+and after a deliberate underreport. The honest-only physical graph matches
+the E5 physical projection. See E6 for the full results.
+
+E1 to E6 are rebuilt and verified. The report revision is the next stage.
+
+Code cleanup completed. The fresh verification runs for E1, E2, E5 and
+E6 reproduce 207 verdicts. See code_cleanup.txt for the source changes,
+graph checks and location of the original sources.

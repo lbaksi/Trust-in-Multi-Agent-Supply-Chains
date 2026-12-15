@@ -1,0 +1,15 @@
+digraph counterexample15 {
+ 0 [label="0",shape=ellipse]
+ 1 [label="1",shape=ellipse]
+ 2 [label="2",shape=ellipse]
+ 3 [label="3",shape=ellipse]
+ 4 [label="4",shape=ellipse]
+ 5 [label="5",shape=ellipse]
+ 6 [label="6",shape=ellipse]
+    0 -> 1[label="<env_comm_med;r_dint_inv2_ord_small;d_dint_truth_inv1_ord_small;m_inv3_ship_none>"]
+    1 -> 2[label="<env_del_med_high;r_hint_inv1_ord_small;d_dint_under_inv1_ord_large;m_inv3_ship_small>"]
+    2 -> 3[label="<env_comm_high;r_dint_inv0_ord_large;d_hint_truth_inv0_ord_large;m_inv3_ship_small>"]
+    3 -> 4[label="<env_del_high_high;r_hint_inv0_ord_large;d_dint_truth_inv0_ord_large;m_inv3_ship_large>"]
+    4 -> 5[label="<env_comm_high;r_hint_inv0_ord_large;d_dint_under_inv1_ord_large;m_inv2_ship_large>"]
+    5 -> 6[label="Manufacturer", arrowhead=none, style=dotted]
+}

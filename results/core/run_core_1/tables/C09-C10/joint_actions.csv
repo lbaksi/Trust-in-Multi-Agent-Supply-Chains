@@ -1,0 +1,25 @@
+Model,Core ID,From trace,To trace,From full graph,To full graph,Original joint action
+M2 Deceptive,C09,0,1,10,298,<env_comm_med;r_dint_inv2_ord_none;d_hint_truth_inv1_ord_small;m_inv2_ship_none>
+M2 Deceptive,C09,1,2,298,1339,<env_del_med_low;r_dint_inv2_ord_none;d_hint_truth_inv1_ord_small;m_inv2_ship_small>
+M2 Deceptive,C09,1,3,298,1340,<env_del_med_med;r_hint_inv2_ord_none;d_dint_under_inv1_ord_small;m_inv2_ship_small>
+M2 Deceptive,C09,1,3,298,1340,<env_del_med_med;r_dint_inv3_ord_none;d_hint_truth_inv1_ord_small;m_inv2_ship_small>
+M2 Deceptive,C09,1,2,298,1339,<env_del_med_low;r_hint_inv3_ord_none;d_hint_under_inv1_ord_small;m_inv2_ship_small>
+M3 Withheld,C09,0,1,7,207,<env_comm_med;r_dint_wth_ord_small;d_hint_inv1_ord_small;m_inv3_ship_none>
+M3 Withheld,C09,1,2,207,1066,<env_del_med_med;r_hint_wth_ord_small;d_dint_wth_inv1_ord_small;m_inv3_ship_small>
+M3 Withheld,C09,1,3,207,1067,<env_del_med_high;r_dint_inv1_ord_large;d_dint_inv1_ord_small;m_inv3_ship_small>
+M3 Withheld,C09,1,3,207,1067,<env_del_med_high;r_dint_inv1_ord_small;d_hint_inv1_ord_large;m_inv3_ship_small>
+M3 Withheld,C09,1,3,207,1067,<env_del_med_high;r_dint_wth_ord_large;d_hint_inv1_ord_small;m_inv3_ship_small>
+M3 Withheld,C09,1,2,207,1066,<env_del_med_med;r_dint_wth_ord_small;d_hint_wth_inv1_ord_large;m_inv3_ship_small>
+M3 Withheld,C09,1,3,207,1067,<env_del_med_high;r_hint_inv1_ord_small;d_dint_wth_inv1_ord_large;m_inv3_ship_small>
+M3 Withheld,C09,1,2,207,1066,<env_del_med_med;r_hint_inv1_ord_large;d_dint_wth_inv1_ord_small;m_inv3_ship_small>
+M3 Withheld,C09,1,4,207,1065,<env_del_med_low;r_hint_wth_ord_large;d_dint_wth_inv1_ord_small;m_inv3_ship_small>
+M2 Deceptive,C10,0,1,9,278,<env_comm_med;r_hint_inv3_ord_none;d_dint_under_inv3_ord_none;m_inv2_ship_none>
+M2 Deceptive,C10,1,2,278,1278,<env_del_med_high;r_hint_inv3_ord_none;d_hint_under_inv3_ord_none;m_inv2_ship_none>
+M2 Deceptive,C10,1,2,278,1278,<env_del_med_high;r_dint_inv3_ord_none;d_dint_under_inv3_ord_none;m_inv2_ship_none>
+M2 Deceptive,C10,1,2,278,1278,<env_del_med_high;r_hint_inv2_ord_none;d_dint_truth_inv3_ord_none;m_inv2_ship_none>
+M2 Deceptive,C10,1,3,278,1279,<env_del_med_low;r_hint_inv2_ord_none;d_hint_truth_inv3_ord_none;m_inv2_ship_none>
+M3 Withheld,C10,0,1,11,299,<env_comm_med;r_hint_inv3_ord_none;d_dint_wth_inv1_ord_small;m_inv3_ship_none>
+M3 Withheld,C10,1,2,299,1343,<env_del_med_low;r_hint_inv3_ord_none;d_hint_inv1_ord_small;m_inv3_ship_small>
+M3 Withheld,C10,1,3,299,1342,<env_del_med_med;r_hint_wth_ord_none;d_dint_inv1_ord_small;m_inv3_ship_small>
+M3 Withheld,C10,1,2,299,1343,<env_del_med_low;r_hint_inv3_ord_none;d_dint_wth_inv1_ord_small;m_inv3_ship_small>
+M3 Withheld,C10,1,4,299,1341,<env_del_med_high;r_dint_inv3_ord_none;d_hint_wth_inv1_ord_small;m_inv3_ship_small>

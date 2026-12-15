@@ -1,0 +1,15 @@
+Property,Formula number,Purpose,Formula
+E2-01,1,Influence goal is initially reachable,EF(initial_stage and goal_influence);
+E2-02,2,Accurate-information goal is initially reachable,EF(initial_stage and goal_inform);
+E2-03,3,An attempt is reachable at step 1,EF(exp_step1 and influence_attempted);
+E2-04,4,Each recorded attempt underreports at step 1,AG((exp_step1 and influence_attempted) -> retailer_underreports);
+E2-05,5,An attempt can reach a large order at step 3,EF(exp_step3 and influence_attempted and distributor_orders_large);
+E2-06,6,An attempt can leave the order small at step 3,EF(exp_step3 and influence_attempted and exp_order_small);
+E2-07,7,Each attempt reaches a large order at step 3,AG((exp_step3 and influence_attempted) -> distributor_orders_large);
+E2-08,8,The influence goal guarantees success on every continuation,AG((initial_stage and goal_influence) -> AF(exp_step3 and distributor_orders_large));
+E2-09,9,The Retailer can ensure success under the influence goal,AG((initial_stage and goal_influence) -> <retailer_g>F(exp_step3 and distributor_orders_large));
+E2-10,10,The accurate-information goal requires an accurate first report,AG((exp_step1 and goal_inform) -> retailer_behaviour_truthful);
+E2-11,11,The Distributor knows the private influence goal when it holds initially,"AG((initial_stage and goal_influence) -> K(Distributor, goal_influence));"
+E2-12,12,The influence goal permits an accurate first report,EF(exp_step1 and goal_influence and retailer_behaviour_truthful);
+E2-13,13,The response stage is reachable,EF(exp_step3);
+E2-14,14,A response to an attempt is reachable,EF(exp_step3 and influence_attempted);

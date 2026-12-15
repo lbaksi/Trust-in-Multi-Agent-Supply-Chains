@@ -1,0 +1,21 @@
+Core ID,Receiver,Agent or Environment,Variable,Failure state value,Alternative state value
+C15,Distributor,Environment,phase,deliver,deliver
+C15,Distributor,Environment,retailer_signal,inv0,inv0
+C15,Distributor,Environment,retailer_order,large,large
+C15,Distributor,Environment,pending_to_retailer,small,small
+C15,Distributor,Environment,pending_to_distributor,small,small
+C15,Distributor,Distributor,actual_inventory,inv1,inv1
+C15,Distributor,Distributor,last_actual_inventory,inv1,inv1
+C15,Distributor,Distributor,reported_inventory,inv1,inv1
+C15,Distributor,Distributor,received_report,inv0,inv0
+C15,Distributor,Distributor,communication_mode,truthful,truthful
+C15,Distributor,Distributor,intention,honest,honest
+C16,Manufacturer,Environment,phase,deliver,deliver
+C16,Manufacturer,Environment,distributor_signal,inv0,inv0
+C16,Manufacturer,Environment,distributor_order,large,large
+C16,Manufacturer,Manufacturer,actual_inventory,inv3,inv3
+C16,Manufacturer,Manufacturer,last_actual_inventory,inv3,inv3
+C16,Manufacturer,Manufacturer,reported_inventory,inv3,inv3
+C16,Manufacturer,Manufacturer,received_report,inv0,inv0
+C16,Manufacturer,Manufacturer,communication_mode,truthful,truthful
+C16,Manufacturer,Manufacturer,intention,honest,honest

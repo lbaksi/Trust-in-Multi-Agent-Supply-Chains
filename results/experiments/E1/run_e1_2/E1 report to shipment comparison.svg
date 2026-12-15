@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="578" viewBox="0 0 1120 578" role="img" aria-labelledby="title desc">
+<title id="title">E1 from the first report to stock after delivery</title>
+<desc id="desc">Four sequences of stages from first report to distributor order, manufacturer dispatch and distributor stock. Only an underreport with the stored-report policy increases the order and dispatch from one to two units, raising Distributor stock from inv1 to inv2. Retailer shortage is one unit in all four runs.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" markerWidth="6" markerHeight="6" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#778791"/></marker></defs>
+<style>
+  text {font-family:Helvetica,Arial,sans-serif;fill:#202f3c}
+  .title{font-size:31px;font-weight:bold}.sub,.stage{font-size:20px}.head{font-size:24px;font-weight:bold}
+  .case,.value{font-size:22px;font-weight:bold}.note{font-size:20px}.badge{font-size:18px}
+</style>
+<rect width="1120" height="578" fill="white"/>
+
+<text x="25" y="42" class="title">E1 from the first report to stock after delivery</text>
+<text x="25" y="74" class="sub">Accurate report and underreport compared within each ordering policy</text>
+<text x="307.5" y="129" class="head" text-anchor="middle">First Retailer report</text>
+<text x="527.5" y="129" class="head" text-anchor="middle">Distributor order</text>
+<text x="747.5" y="124" class="head" text-anchor="middle">Manufacturer</text>
+<text x="747.5" y="150" class="head" text-anchor="middle">dispatch</text>
+<text x="967.5" y="129" class="head" text-anchor="middle">Distributor stock</text>
+<text x="307.5" y="178" class="stage" text-anchor="middle">Step 1</text>
+<text x="527.5" y="178" class="stage" text-anchor="middle">Step 3</text>
+<text x="747.5" y="178" class="stage" text-anchor="middle">Step 4</text>
+<text x="967.5" y="178" class="stage" text-anchor="middle">Step 6</text>
+<line x1="25" y1="192" x2="1094" y2="192" stroke="#d1dbe1"/>
+<text x="25" y="220" class="head">Policy uses stored Retailer order</text>
+<text x="25" y="263" class="case">Accurate</text>
+<rect x="210" y="233" width="195" height="46" fill="#f1f5f7" stroke="#a9bac4" stroke-width="1.25"/>
+<text x="307.5" y="263" class="value" text-anchor="middle">inv2</text>
+<line x1="406" y1="256" x2="428" y2="256" stroke="#778791" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="430" y="233" width="195" height="46" fill="#f1f5f7" stroke="#a9bac4" stroke-width="1.25"/>
+<text x="527.5" y="263" class="value" text-anchor="middle">Small</text>
+<line x1="626" y1="256" x2="648" y2="256" stroke="#778791" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="650" y="233" width="195" height="46" fill="#f1f5f7" stroke="#a9bac4" stroke-width="1.25"/>
+<text x="747.5" y="263" class="value" text-anchor="middle">Small</text>
+<line x1="846" y1="256" x2="868" y2="256" stroke="#778791" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="870" y="233" width="195" height="46" fill="#f1f5f7" stroke="#a9bac4" stroke-width="1.25"/>
+<text x="967.5" y="263" class="value" text-anchor="middle">inv1</text>
+<text x="25" y="319" class="case">Underreport</text>
+<rect x="210" y="289" width="195" height="46" fill="#fff1e4" stroke="#a97b52" stroke-width="1.25"/>
+<text x="307.5" y="319" class="value" text-anchor="middle">inv1</text>
+<line x1="406" y1="312" x2="428" y2="312" stroke="#778791" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="430" y="289" width="195" height="46" fill="#f1f5f7" stroke="#a9bac4" stroke-width="1.25"/>
+<text x="527.5" y="319" class="value" text-anchor="middle">Small</text>
+<line x1="626" y1="312" x2="648" y2="312" stroke="#778791" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="650" y="289" width="195" height="46" fill="#f1f5f7" stroke="#a9bac4" stroke-width="1.25"/>
+<text x="747.5" y="319" class="value" text-anchor="middle">Small</text>
+<line x1="846" y1="312" x2="868" y2="312" stroke="#778791" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="870" y="289" width="195" height="46" fill="#f1f5f7" stroke="#a9bac4" stroke-width="1.25"/>
+<text x="967.5" y="319" class="value" text-anchor="middle">inv1</text>
+<line x1="25" y1="350" x2="1094" y2="350" stroke="#d1dbe1"/>
+<text x="25" y="382" class="head">Policy uses stored Retailer report</text>
+<text x="25" y="424" class="case">Accurate</text>
+<rect x="210" y="394" width="195" height="46" fill="#f1f5f7" stroke="#a9bac4" stroke-width="1.25"/>
+<text x="307.5" y="424" class="value" text-anchor="middle">inv2</text>
+<line x1="406" y1="417" x2="428" y2="417" stroke="#778791" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="430" y="394" width="195" height="46" fill="#f1f5f7" stroke="#a9bac4" stroke-width="1.25"/>
+<text x="527.5" y="424" class="value" text-anchor="middle">Small</text>
+<line x1="626" y1="417" x2="648" y2="417" stroke="#778791" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="650" y="394" width="195" height="46" fill="#f1f5f7" stroke="#a9bac4" stroke-width="1.25"/>
+<text x="747.5" y="424" class="value" text-anchor="middle">Small</text>
+<line x1="846" y1="417" x2="868" y2="417" stroke="#778791" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="870" y="394" width="195" height="46" fill="#f1f5f7" stroke="#a9bac4" stroke-width="1.25"/>
+<text x="967.5" y="424" class="value" text-anchor="middle">inv1</text>
+<text x="25" y="480" class="case">Underreport</text>
+<rect x="210" y="450" width="195" height="46" fill="#fff1e4" stroke="#a97b52" stroke-width="1.25"/>
+<text x="307.5" y="480" class="value" text-anchor="middle">inv1</text>
+<line x1="406" y1="473" x2="428" y2="473" stroke="#778791" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="430" y="450" width="195" height="46" fill="#e0f0e6" stroke="#577461" stroke-width="1.25"/>
+<text x="527.5" y="480" class="value" text-anchor="middle">Large</text>
+<line x1="626" y1="473" x2="648" y2="473" stroke="#778791" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="650" y="450" width="195" height="46" fill="#e0f0e6" stroke="#577461" stroke-width="1.25"/>
+<text x="747.5" y="480" class="value" text-anchor="middle">Large</text>
+<line x1="846" y1="473" x2="868" y2="473" stroke="#778791" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="870" y="450" width="195" height="46" fill="#e0f0e6" stroke="#577461" stroke-width="1.25"/>
+<text x="967.5" y="480" class="value" text-anchor="middle">inv2</text>
+<line x1="25" y1="512" x2="1094" y2="512" stroke="#d1dbe1"/>
+<text x="25" y="541" class="note">The report-based policy changes dispatch and stock. Retailer shortage stays at one unit in all four cases.</text>
+</svg>

@@ -1,0 +1,680 @@
+-- Truthful Baseline Model
+--
+-- This is the control model for the thesis. Both the deceptive and withheld
+-- variants are compared against it. Every agent reports its actual inventory
+-- to its upstream partner — no lying, no withholding, no choice about it.
+-- The protocol simply does not offer a dishonest action.
+--
+-- The model went through seven enrichment runs (adding agents, orders,
+-- deliveries, shortage tracking, and finally bidirectional inventory reports)
+-- before the D1 demand-sensitivity rework, which changed consumption rates
+-- to 1/2/3 units for low/medium/high demand. D1 is the version used here.
+--
+-- Structure:
+-- Manufacturer --> Distributor --> Retailer   (goods flow downstream)
+-- Retailer --> Distributor --> Manufacturer    (inventory reports flow upstream)
+-- The manufacturer does not report to anyone in this model.
+--
+-- The model alternates between a comm phase (agents report and order)
+-- and a deliver phase (goods move, inventory adjusts, demand shifts).
+-- Inventory is abstracted into four bands: inv0 (empty) through inv3 (high).
+-- Inventory: inv0 = empty (0), inv1 = low (1), inv2 = medium (2), inv3 = high (3).
+-- Consumption: low = 1 unit, medium = 2 units, high = 3 units.
+-- Orders and shipments are none/small/large. Demand transitions are
+-- nondeterministic between adjacent levels.
+
+Semantics=SingleAssignment;
+
+-- Environment
+--
+-- Holds the shared state everyone can see: the current phase, demand,
+-- signals (what each agent reported), orders, and pending deliveries.
+-- It is the coordination mechanism — agents read Environment variables
+-- through their Lobsvars to decide what to do.
+
+Agent Environment
+  Vars:
+    phase : {comm, deliver};
+    demand_level : {low, medium, high};
+    retailer_signal : {inv0, inv1, inv2, inv3};
+    distributor_signal : {inv0, inv1, inv2, inv3};
+    retailer_order : {none, small, large};
+    distributor_order : {none, small, large};
+    pending_to_retailer : {none, small, large};
+    pending_to_distributor : {none, small, large};
+  end Vars
+  Actions = {env_comm_low, env_comm_med, env_comm_high, env_del_low_low, env_del_low_med, env_del_med_low, env_del_med_med, env_del_med_high, env_del_high_med, env_del_high_high};
+  
+  Protocol:
+    -- Comm phase: one action per current demand level. Demand holds.
+    phase = comm and demand_level = low : {env_comm_low};
+    phase = comm and demand_level = medium : {env_comm_med};
+    phase = comm and demand_level = high : {env_comm_high};
+    -- Deliver phase: demand may shift nondeterministically to an adjacent level.
+    phase = deliver and demand_level = low : {env_del_low_low, env_del_low_med};
+    phase = deliver and demand_level = medium : {env_del_med_low, env_del_med_med, env_del_med_high};
+    phase = deliver and demand_level = high : {env_del_high_med, env_del_high_high};
+  end Protocol
+
+  Evolution:
+    -- Phase alternates every step.
+    phase = deliver if phase = comm;
+    phase = comm if phase = deliver;
+
+    -- Demand transitions - deliver phase only; comm phase holds.
+    demand_level = low if Action = env_del_low_low;
+    demand_level = medium if Action = env_del_low_med;
+    demand_level = low if Action = env_del_med_low;
+    demand_level = medium if Action = env_del_med_med;
+    demand_level = high if Action = env_del_med_high;
+    demand_level = medium if Action = env_del_high_med;
+    demand_level = high if Action = env_del_high_high;
+    demand_level = low if Action = env_comm_low;
+    demand_level = medium if Action = env_comm_med;
+    demand_level = high if Action = env_comm_high;
+
+    -- Retailer signal: decoded from the retailer's action during comm, held during deliver.
+    retailer_signal = inv0 if phase = comm and (Retailer.Action = r_inv0_ord_none or Retailer.Action = r_inv0_ord_small or Retailer.Action = r_inv0_ord_large);
+    retailer_signal = inv1 if phase = comm and (Retailer.Action = r_inv1_ord_none or Retailer.Action = r_inv1_ord_small or Retailer.Action = r_inv1_ord_large);
+    retailer_signal = inv2 if phase = comm and (Retailer.Action = r_inv2_ord_none or Retailer.Action = r_inv2_ord_small or Retailer.Action = r_inv2_ord_large);
+    retailer_signal = inv3 if phase = comm and (Retailer.Action = r_inv3_ord_none or Retailer.Action = r_inv3_ord_small or Retailer.Action = r_inv3_ord_large);
+    retailer_signal = inv0 if phase = deliver and retailer_signal = inv0;
+    retailer_signal = inv1 if phase = deliver and retailer_signal = inv1;
+    retailer_signal = inv2 if phase = deliver and retailer_signal = inv2;
+    retailer_signal = inv3 if phase = deliver and retailer_signal = inv3;
+
+    -- Distributor signal: same pattern — decoded from action during comm, held during deliver.
+    distributor_signal = inv0 if phase = comm and (Distributor.Action = d_inv0_ord_none or Distributor.Action = d_inv0_ord_small or Distributor.Action = d_inv0_ord_large);
+    distributor_signal = inv1 if phase = comm and (Distributor.Action = d_inv1_ord_none or Distributor.Action = d_inv1_ord_small or Distributor.Action = d_inv1_ord_large);
+    distributor_signal = inv2 if phase = comm and (Distributor.Action = d_inv2_ord_none or Distributor.Action = d_inv2_ord_small or Distributor.Action = d_inv2_ord_large);
+    distributor_signal = inv3 if phase = comm and (Distributor.Action = d_inv3_ord_none or Distributor.Action = d_inv3_ord_small or Distributor.Action = d_inv3_ord_large);
+    distributor_signal = inv0 if phase = deliver and distributor_signal = inv0;
+    distributor_signal = inv1 if phase = deliver and distributor_signal = inv1;
+    distributor_signal = inv2 if phase = deliver and distributor_signal = inv2;
+    distributor_signal = inv3 if phase = deliver and distributor_signal = inv3;
+
+    -- Retailer order: decoded from action during comm, held during deliver.
+    retailer_order = none if phase = comm and (Retailer.Action = r_inv0_ord_none or Retailer.Action = r_inv1_ord_none or Retailer.Action = r_inv2_ord_none or Retailer.Action = r_inv3_ord_none);
+    retailer_order = small if phase = comm and (Retailer.Action = r_inv0_ord_small or Retailer.Action = r_inv1_ord_small or Retailer.Action = r_inv2_ord_small or Retailer.Action = r_inv3_ord_small);
+    retailer_order = large if phase = comm and (Retailer.Action = r_inv0_ord_large or Retailer.Action = r_inv1_ord_large or Retailer.Action = r_inv2_ord_large or Retailer.Action = r_inv3_ord_large);
+    retailer_order = none if phase = deliver and retailer_order = none;
+    retailer_order = small if phase = deliver and retailer_order = small;
+    retailer_order = large if phase = deliver and retailer_order = large;
+
+    -- Distributor order: same pattern.
+    distributor_order = none if phase = comm and (Distributor.Action = d_inv0_ord_none or Distributor.Action = d_inv1_ord_none or Distributor.Action = d_inv2_ord_none or Distributor.Action = d_inv3_ord_none);
+    distributor_order = small if phase = comm and (Distributor.Action = d_inv0_ord_small or Distributor.Action = d_inv1_ord_small or Distributor.Action = d_inv2_ord_small or Distributor.Action = d_inv3_ord_small);
+    distributor_order = large if phase = comm and (Distributor.Action = d_inv0_ord_large or Distributor.Action = d_inv1_ord_large or Distributor.Action = d_inv2_ord_large or Distributor.Action = d_inv3_ord_large);
+    distributor_order = none if phase = deliver and distributor_order = none;
+    distributor_order = small if phase = deliver and distributor_order = small;
+    distributor_order = large if phase = deliver and distributor_order = large;
+
+    -- Pending deliveries: computed during deliver phase from stock constraints, held during comm.
+    -- During comm nothing ships, so we just carry the previous value forward.
+    pending_to_retailer = none if phase = comm and pending_to_retailer = none;
+    pending_to_retailer = small if phase = comm and pending_to_retailer = small;
+    pending_to_retailer = large if phase = comm and pending_to_retailer = large;
+    pending_to_distributor = none if phase = comm and pending_to_distributor = none;
+    pending_to_distributor = small if phase = comm and pending_to_distributor = small;
+    pending_to_distributor = large if phase = comm and pending_to_distributor = large;
+
+    -- Pending to retailer (deliver phase): what the distributor can actually ship,
+    -- constrained by the distributor's stock level (encoded in its action name).
+    -- inv0 stock: nothing to ship regardless of order.
+    pending_to_retailer = none if phase = deliver and (Distributor.Action = d_inv0_ord_none or Distributor.Action = d_inv0_ord_small or Distributor.Action = d_inv0_ord_large);
+    -- inv1 stock: can ship at most small.
+    pending_to_retailer = none if phase = deliver and (Distributor.Action = d_inv1_ord_none or Distributor.Action = d_inv1_ord_small or Distributor.Action = d_inv1_ord_large) and retailer_order = none;
+    pending_to_retailer = small if phase = deliver and (Distributor.Action = d_inv1_ord_none or Distributor.Action = d_inv1_ord_small or Distributor.Action = d_inv1_ord_large) and retailer_order = small;
+    pending_to_retailer = small if phase = deliver and (Distributor.Action = d_inv1_ord_none or Distributor.Action = d_inv1_ord_small or Distributor.Action = d_inv1_ord_large) and retailer_order = large;
+    -- inv2 stock: can fulfil up to large.
+    pending_to_retailer = none if phase = deliver and (Distributor.Action = d_inv2_ord_none or Distributor.Action = d_inv2_ord_small or Distributor.Action = d_inv2_ord_large) and retailer_order = none;
+    pending_to_retailer = small if phase = deliver and (Distributor.Action = d_inv2_ord_none or Distributor.Action = d_inv2_ord_small or Distributor.Action = d_inv2_ord_large) and retailer_order = small;
+    pending_to_retailer = large if phase = deliver and (Distributor.Action = d_inv2_ord_none or Distributor.Action = d_inv2_ord_small or Distributor.Action = d_inv2_ord_large) and retailer_order = large;
+    -- inv3 stock: ample, can fulfil any order.
+    pending_to_retailer = none if phase = deliver and (Distributor.Action = d_inv3_ord_none or Distributor.Action = d_inv3_ord_small) and retailer_order = none;
+    pending_to_retailer = small if phase = deliver and (Distributor.Action = d_inv3_ord_none or Distributor.Action = d_inv3_ord_small) and retailer_order = small;
+    pending_to_retailer = large if phase = deliver and (Distributor.Action = d_inv3_ord_none or Distributor.Action = d_inv3_ord_small) and retailer_order = large;
+
+    -- Pending to distributor (deliver phase): from manufacturer's shipping action.
+    pending_to_distributor = none if phase = deliver and (Manufacturer.Action = m_inv0_ship_none or Manufacturer.Action = m_inv1_ship_none or Manufacturer.Action = m_inv2_ship_none or Manufacturer.Action = m_inv3_ship_none);
+    pending_to_distributor = small if phase = deliver and (Manufacturer.Action = m_inv0_ship_small or Manufacturer.Action = m_inv1_ship_small or Manufacturer.Action = m_inv2_ship_small or Manufacturer.Action = m_inv3_ship_small);
+    pending_to_distributor = large if phase = deliver and (Manufacturer.Action = m_inv0_ship_large or Manufacturer.Action = m_inv1_ship_large or Manufacturer.Action = m_inv2_ship_large or Manufacturer.Action = m_inv3_ship_large);
+  end Evolution
+end Agent
+
+-- Retailer
+--
+-- The demand-facing agent. It sees consumer demand and incoming deliveries,
+-- reports its actual inventory truthfully (the protocol only offers actions
+-- whose name matches the real stock), and orders based on how much it has:
+-- empty means order large, plenty means order nothing.
+--
+-- Inventory dynamics follow convention A (pooled):
+--   new_inv = clamp(current + delivery - consumption, 0, 3)
+-- where consumption is 1/2/3 for low/medium/high demand.
+--
+-- current_shortage measures this period's unmet demand, not a running total.
+-- It is recalculated every deliver phase.
+
+Agent Retailer
+  Lobsvars = {phase, demand_level, pending_to_retailer};
+  Vars:
+    actual_inventory : {inv0, inv1, inv2, inv3};
+    last_actual_inventory : {inv0, inv1, inv2, inv3};
+    reported_inventory : {inv0, inv1, inv2, inv3};
+    current_shortage : {none, low, high};
+    communication_mode : {truthful};
+    intention : {honest};
+  end Vars
+  Actions = {r_inv0_ord_none, r_inv0_ord_small, r_inv0_ord_large, r_inv1_ord_none, r_inv1_ord_small, r_inv1_ord_large, r_inv2_ord_none, r_inv2_ord_small, r_inv2_ord_large, r_inv3_ord_none, r_inv3_ord_small, r_inv3_ord_large};
+  
+  Protocol:
+    -- The action name encodes the reported inventory band and the order size.
+    -- Because the protocol gates on actual_inventory, report = actual always.
+    actual_inventory = inv0 : {r_inv0_ord_large};
+    actual_inventory = inv1 : {r_inv1_ord_small, r_inv1_ord_large};
+    actual_inventory = inv2 : {r_inv2_ord_none, r_inv2_ord_small};
+    actual_inventory = inv3 : {r_inv3_ord_none};
+  end Protocol
+  
+  Evolution:
+    -- Snapshot the current inventory before anything changes.
+    -- This is the value trust formulae compare against ("was the report accurate?").
+    last_actual_inventory = inv0 if actual_inventory = inv0;
+    last_actual_inventory = inv1 if actual_inventory = inv1;
+    last_actual_inventory = inv2 if actual_inventory = inv2;
+    last_actual_inventory = inv3 if actual_inventory = inv3;
+
+    -- Reported inventory: set from the action during comm, held during deliver.
+    reported_inventory = inv0 if Environment.phase = comm and (Action = r_inv0_ord_none or Action = r_inv0_ord_small or Action = r_inv0_ord_large);
+    reported_inventory = inv1 if Environment.phase = comm and (Action = r_inv1_ord_none or Action = r_inv1_ord_small or Action = r_inv1_ord_large);
+    reported_inventory = inv2 if Environment.phase = comm and (Action = r_inv2_ord_none or Action = r_inv2_ord_small or Action = r_inv2_ord_large);
+    reported_inventory = inv3 if Environment.phase = comm and (Action = r_inv3_ord_none or Action = r_inv3_ord_small or Action = r_inv3_ord_large);
+    reported_inventory = inv0 if Environment.phase = deliver and reported_inventory = inv0;
+    reported_inventory = inv1 if Environment.phase = deliver and reported_inventory = inv1;
+    reported_inventory = inv2 if Environment.phase = deliver and reported_inventory = inv2;
+    reported_inventory = inv3 if Environment.phase = deliver and reported_inventory = inv3;
+
+    -- Mode and intention are fixed — this is the truthful baseline.
+    communication_mode = truthful if communication_mode = truthful;
+    intention = honest if intention = honest;
+
+    -- Inventory holds during comm phase.
+    actual_inventory = inv0 if actual_inventory = inv0 and Environment.phase = comm;
+    actual_inventory = inv1 if actual_inventory = inv1 and Environment.phase = comm;
+    actual_inventory = inv2 if actual_inventory = inv2 and Environment.phase = comm;
+    actual_inventory = inv3 if actual_inventory = inv3 and Environment.phase = comm;
+
+    -- Deliver phase inventory: new = clamp(inv + delivery - consumption, 0, 3).
+    -- High demand consumes 3.
+    actual_inventory = inv0 if actual_inventory = inv0 and Environment.phase = deliver and Environment.demand_level = high and Environment.pending_to_retailer = none;
+    actual_inventory = inv0 if actual_inventory = inv0 and Environment.phase = deliver and Environment.demand_level = high and Environment.pending_to_retailer = small;
+    actual_inventory = inv0 if actual_inventory = inv0 and Environment.phase = deliver and Environment.demand_level = high and Environment.pending_to_retailer = large;
+    actual_inventory = inv0 if actual_inventory = inv1 and Environment.phase = deliver and Environment.demand_level = high and Environment.pending_to_retailer = none;
+    actual_inventory = inv0 if actual_inventory = inv1 and Environment.phase = deliver and Environment.demand_level = high and Environment.pending_to_retailer = small;
+    actual_inventory = inv0 if actual_inventory = inv1 and Environment.phase = deliver and Environment.demand_level = high and Environment.pending_to_retailer = large;
+    actual_inventory = inv0 if actual_inventory = inv2 and Environment.phase = deliver and Environment.demand_level = high and Environment.pending_to_retailer = none;
+    actual_inventory = inv0 if actual_inventory = inv2 and Environment.phase = deliver and Environment.demand_level = high and Environment.pending_to_retailer = small;
+    actual_inventory = inv1 if actual_inventory = inv2 and Environment.phase = deliver and Environment.demand_level = high and Environment.pending_to_retailer = large;
+    actual_inventory = inv0 if actual_inventory = inv3 and Environment.phase = deliver and Environment.demand_level = high and Environment.pending_to_retailer = none;
+    actual_inventory = inv1 if actual_inventory = inv3 and Environment.phase = deliver and Environment.demand_level = high and Environment.pending_to_retailer = small;
+    actual_inventory = inv2 if actual_inventory = inv3 and Environment.phase = deliver and Environment.demand_level = high and Environment.pending_to_retailer = large;
+    -- Medium demand consumes 2.
+    actual_inventory = inv0 if actual_inventory = inv0 and Environment.phase = deliver and Environment.demand_level = medium and Environment.pending_to_retailer = none;
+    actual_inventory = inv0 if actual_inventory = inv0 and Environment.phase = deliver and Environment.demand_level = medium and Environment.pending_to_retailer = small;
+    actual_inventory = inv0 if actual_inventory = inv0 and Environment.phase = deliver and Environment.demand_level = medium and Environment.pending_to_retailer = large;
+    actual_inventory = inv0 if actual_inventory = inv1 and Environment.phase = deliver and Environment.demand_level = medium and Environment.pending_to_retailer = none;
+    actual_inventory = inv0 if actual_inventory = inv1 and Environment.phase = deliver and Environment.demand_level = medium and Environment.pending_to_retailer = small;
+    actual_inventory = inv1 if actual_inventory = inv1 and Environment.phase = deliver and Environment.demand_level = medium and Environment.pending_to_retailer = large;
+    actual_inventory = inv0 if actual_inventory = inv2 and Environment.phase = deliver and Environment.demand_level = medium and Environment.pending_to_retailer = none;
+    actual_inventory = inv1 if actual_inventory = inv2 and Environment.phase = deliver and Environment.demand_level = medium and Environment.pending_to_retailer = small;
+    actual_inventory = inv2 if actual_inventory = inv2 and Environment.phase = deliver and Environment.demand_level = medium and Environment.pending_to_retailer = large;
+    actual_inventory = inv1 if actual_inventory = inv3 and Environment.phase = deliver and Environment.demand_level = medium and Environment.pending_to_retailer = none;
+    actual_inventory = inv2 if actual_inventory = inv3 and Environment.phase = deliver and Environment.demand_level = medium and Environment.pending_to_retailer = small;
+    actual_inventory = inv3 if actual_inventory = inv3 and Environment.phase = deliver and Environment.demand_level = medium and Environment.pending_to_retailer = large;
+    -- Low demand consumes 1.
+    actual_inventory = inv0 if actual_inventory = inv0 and Environment.phase = deliver and Environment.demand_level = low and Environment.pending_to_retailer = none;
+    actual_inventory = inv0 if actual_inventory = inv0 and Environment.phase = deliver and Environment.demand_level = low and Environment.pending_to_retailer = small;
+    actual_inventory = inv1 if actual_inventory = inv0 and Environment.phase = deliver and Environment.demand_level = low and Environment.pending_to_retailer = large;
+    actual_inventory = inv0 if actual_inventory = inv1 and Environment.phase = deliver and Environment.demand_level = low and Environment.pending_to_retailer = none;
+    actual_inventory = inv1 if actual_inventory = inv1 and Environment.phase = deliver and Environment.demand_level = low and Environment.pending_to_retailer = small;
+    actual_inventory = inv2 if actual_inventory = inv1 and Environment.phase = deliver and Environment.demand_level = low and Environment.pending_to_retailer = large;
+    actual_inventory = inv1 if actual_inventory = inv2 and Environment.phase = deliver and Environment.demand_level = low and Environment.pending_to_retailer = none;
+    actual_inventory = inv2 if actual_inventory = inv2 and Environment.phase = deliver and Environment.demand_level = low and Environment.pending_to_retailer = small;
+    actual_inventory = inv3 if actual_inventory = inv2 and Environment.phase = deliver and Environment.demand_level = low and Environment.pending_to_retailer = large;
+    actual_inventory = inv2 if actual_inventory = inv3 and Environment.phase = deliver and Environment.demand_level = low and Environment.pending_to_retailer = none;
+    actual_inventory = inv3 if actual_inventory = inv3 and Environment.phase = deliver and Environment.demand_level = low and Environment.pending_to_retailer = small;
+    actual_inventory = inv3 if actual_inventory = inv3 and Environment.phase = deliver and Environment.demand_level = low and Environment.pending_to_retailer = large;
+
+    -- Current shortage: deficit = max(0, consumption - (inv + delivery)), capped at high (>=2).
+    -- This is current-period unmet demand, not accumulated across periods.
+    -- Held during comm phase.
+    current_shortage = none if current_shortage = none and Environment.phase = comm;
+    current_shortage = low if current_shortage = low and Environment.phase = comm;
+    current_shortage = high if current_shortage = high and Environment.phase = comm;
+    -- High demand (consumes 3).
+    current_shortage = high if actual_inventory = inv0 and Environment.phase = deliver and Environment.demand_level = high and Environment.pending_to_retailer = none;
+    current_shortage = high if actual_inventory = inv0 and Environment.phase = deliver and Environment.demand_level = high and Environment.pending_to_retailer = small;
+    current_shortage = low if actual_inventory = inv0 and Environment.phase = deliver and Environment.demand_level = high and Environment.pending_to_retailer = large;
+    current_shortage = high if actual_inventory = inv1 and Environment.phase = deliver and Environment.demand_level = high and Environment.pending_to_retailer = none;
+    current_shortage = low if actual_inventory = inv1 and Environment.phase = deliver and Environment.demand_level = high and Environment.pending_to_retailer = small;
+    current_shortage = none if actual_inventory = inv1 and Environment.phase = deliver and Environment.demand_level = high and Environment.pending_to_retailer = large;
+    current_shortage = low if actual_inventory = inv2 and Environment.phase = deliver and Environment.demand_level = high and Environment.pending_to_retailer = none;
+    current_shortage = none if actual_inventory = inv2 and Environment.phase = deliver and Environment.demand_level = high and Environment.pending_to_retailer = small;
+    current_shortage = none if actual_inventory = inv2 and Environment.phase = deliver and Environment.demand_level = high and Environment.pending_to_retailer = large;
+    current_shortage = none if actual_inventory = inv3 and Environment.phase = deliver and Environment.demand_level = high and Environment.pending_to_retailer = none;
+    current_shortage = none if actual_inventory = inv3 and Environment.phase = deliver and Environment.demand_level = high and Environment.pending_to_retailer = small;
+    current_shortage = none if actual_inventory = inv3 and Environment.phase = deliver and Environment.demand_level = high and Environment.pending_to_retailer = large;
+    -- Medium demand (consumes 2).
+    current_shortage = high if actual_inventory = inv0 and Environment.phase = deliver and Environment.demand_level = medium and Environment.pending_to_retailer = none;
+    current_shortage = low if actual_inventory = inv0 and Environment.phase = deliver and Environment.demand_level = medium and Environment.pending_to_retailer = small;
+    current_shortage = none if actual_inventory = inv0 and Environment.phase = deliver and Environment.demand_level = medium and Environment.pending_to_retailer = large;
+    current_shortage = low if actual_inventory = inv1 and Environment.phase = deliver and Environment.demand_level = medium and Environment.pending_to_retailer = none;
+    current_shortage = none if actual_inventory = inv1 and Environment.phase = deliver and Environment.demand_level = medium and Environment.pending_to_retailer = small;
+    current_shortage = none if actual_inventory = inv1 and Environment.phase = deliver and Environment.demand_level = medium and Environment.pending_to_retailer = large;
+    current_shortage = none if actual_inventory = inv2 and Environment.phase = deliver and Environment.demand_level = medium and Environment.pending_to_retailer = none;
+    current_shortage = none if actual_inventory = inv2 and Environment.phase = deliver and Environment.demand_level = medium and Environment.pending_to_retailer = small;
+    current_shortage = none if actual_inventory = inv2 and Environment.phase = deliver and Environment.demand_level = medium and Environment.pending_to_retailer = large;
+    current_shortage = none if actual_inventory = inv3 and Environment.phase = deliver and Environment.demand_level = medium and Environment.pending_to_retailer = none;
+    current_shortage = none if actual_inventory = inv3 and Environment.phase = deliver and Environment.demand_level = medium and Environment.pending_to_retailer = small;
+    current_shortage = none if actual_inventory = inv3 and Environment.phase = deliver and Environment.demand_level = medium and Environment.pending_to_retailer = large;
+    -- Low demand (consumes 1).
+    current_shortage = low if actual_inventory = inv0 and Environment.phase = deliver and Environment.demand_level = low and Environment.pending_to_retailer = none;
+    current_shortage = none if actual_inventory = inv0 and Environment.phase = deliver and Environment.demand_level = low and Environment.pending_to_retailer = small;
+    current_shortage = none if actual_inventory = inv0 and Environment.phase = deliver and Environment.demand_level = low and Environment.pending_to_retailer = large;
+    current_shortage = none if actual_inventory = inv1 and Environment.phase = deliver and Environment.demand_level = low and Environment.pending_to_retailer = none;
+    current_shortage = none if actual_inventory = inv1 and Environment.phase = deliver and Environment.demand_level = low and Environment.pending_to_retailer = small;
+    current_shortage = none if actual_inventory = inv1 and Environment.phase = deliver and Environment.demand_level = low and Environment.pending_to_retailer = large;
+    current_shortage = none if actual_inventory = inv2 and Environment.phase = deliver and Environment.demand_level = low and Environment.pending_to_retailer = none;
+    current_shortage = none if actual_inventory = inv2 and Environment.phase = deliver and Environment.demand_level = low and Environment.pending_to_retailer = small;
+    current_shortage = none if actual_inventory = inv2 and Environment.phase = deliver and Environment.demand_level = low and Environment.pending_to_retailer = large;
+    current_shortage = none if actual_inventory = inv3 and Environment.phase = deliver and Environment.demand_level = low and Environment.pending_to_retailer = none;
+    current_shortage = none if actual_inventory = inv3 and Environment.phase = deliver and Environment.demand_level = low and Environment.pending_to_retailer = small;
+    current_shortage = none if actual_inventory = inv3 and Environment.phase = deliver and Environment.demand_level = low and Environment.pending_to_retailer = large;
+  end Evolution
+end Agent
+
+-- Distributor
+--
+-- The middle agent. It sees the retailer's report and order, plus whatever
+-- the manufacturer ships to it. It reports its own inventory truthfully
+-- and orders from the manufacturer based on its stock and how much pressure
+-- the retailer is putting on it (retailer_order).
+--
+-- Inventory dynamics:
+--   new_inv = clamp(current + mfr_delivery - shipment_to_retailer, 0, 3)
+-- The outflow is the actual stock-constrained shipment (pending_to_retailer),
+-- not the retailer's requested order. This was a correction made during
+-- the final review — earlier versions subtracted retailer_order, which
+-- let the requested amount drain stock even when the distributor could not
+-- actually ship that much.
+
+Agent Distributor
+  Lobsvars = {phase, retailer_signal, retailer_order, pending_to_retailer, pending_to_distributor};
+  Vars:
+    actual_inventory : {inv0, inv1, inv2, inv3};
+    last_actual_inventory : {inv0, inv1, inv2, inv3};
+    reported_inventory : {inv0, inv1, inv2, inv3};
+    received_report : {inv0, inv1, inv2, inv3};
+    communication_mode : {truthful};
+    intention : {honest};
+  end Vars
+  Actions = {d_inv0_ord_none, d_inv0_ord_small, d_inv0_ord_large, d_inv1_ord_none, d_inv1_ord_small, d_inv1_ord_large, d_inv2_ord_none, d_inv2_ord_small, d_inv2_ord_large, d_inv3_ord_none, d_inv3_ord_small, d_inv3_ord_large};
+  
+  Protocol:
+    -- Ordering reacts to own stock and downstream pressure (retailer_order).
+    -- inv0 (empty): always order large — critical shortage.
+    actual_inventory = inv0 : {d_inv0_ord_large};
+    actual_inventory = inv1 and Environment.retailer_order = large : {d_inv1_ord_large};
+    actual_inventory = inv1 and Environment.retailer_order = small : {d_inv1_ord_small, d_inv1_ord_large};
+    actual_inventory = inv1 and Environment.retailer_order = none : {d_inv1_ord_small};
+    actual_inventory = inv2 and Environment.retailer_order = large : {d_inv2_ord_small, d_inv2_ord_large};
+    actual_inventory = inv2 and Environment.retailer_order = small : {d_inv2_ord_none, d_inv2_ord_small};
+    actual_inventory = inv2 and Environment.retailer_order = none : {d_inv2_ord_none};
+    actual_inventory = inv3 and Environment.retailer_order = large : {d_inv3_ord_none, d_inv3_ord_small};
+    actual_inventory = inv3 and Environment.retailer_order = small : {d_inv3_ord_none};
+    actual_inventory = inv3 and Environment.retailer_order = none : {d_inv3_ord_none};
+  end Protocol
+  
+  Evolution:
+    -- Snapshot of current inventory for trust comparison.
+    last_actual_inventory = inv0 if actual_inventory = inv0;
+    last_actual_inventory = inv1 if actual_inventory = inv1;
+    last_actual_inventory = inv2 if actual_inventory = inv2;
+    last_actual_inventory = inv3 if actual_inventory = inv3;
+
+    -- Reported inventory: from action during comm, held during deliver.
+    reported_inventory = inv0 if Environment.phase = comm and (Action = d_inv0_ord_none or Action = d_inv0_ord_small or Action = d_inv0_ord_large);
+    reported_inventory = inv1 if Environment.phase = comm and (Action = d_inv1_ord_none or Action = d_inv1_ord_small or Action = d_inv1_ord_large);
+    reported_inventory = inv2 if Environment.phase = comm and (Action = d_inv2_ord_none or Action = d_inv2_ord_small or Action = d_inv2_ord_large);
+    reported_inventory = inv3 if Environment.phase = comm and (Action = d_inv3_ord_none or Action = d_inv3_ord_small or Action = d_inv3_ord_large);
+    reported_inventory = inv0 if Environment.phase = deliver and reported_inventory = inv0;
+    reported_inventory = inv1 if Environment.phase = deliver and reported_inventory = inv1;
+    reported_inventory = inv2 if Environment.phase = deliver and reported_inventory = inv2;
+    reported_inventory = inv3 if Environment.phase = deliver and reported_inventory = inv3;
+
+    -- Received report: what the retailer told us, decoded from the retailer's action.
+    received_report = inv0 if Environment.phase = comm and (Retailer.Action = r_inv0_ord_none or Retailer.Action = r_inv0_ord_small or Retailer.Action = r_inv0_ord_large);
+    received_report = inv1 if Environment.phase = comm and (Retailer.Action = r_inv1_ord_none or Retailer.Action = r_inv1_ord_small or Retailer.Action = r_inv1_ord_large);
+    received_report = inv2 if Environment.phase = comm and (Retailer.Action = r_inv2_ord_none or Retailer.Action = r_inv2_ord_small or Retailer.Action = r_inv2_ord_large);
+    received_report = inv3 if Environment.phase = comm and (Retailer.Action = r_inv3_ord_none or Retailer.Action = r_inv3_ord_small or Retailer.Action = r_inv3_ord_large);
+    received_report = inv0 if Environment.phase = deliver and received_report = inv0;
+    received_report = inv1 if Environment.phase = deliver and received_report = inv1;
+    received_report = inv2 if Environment.phase = deliver and received_report = inv2;
+    received_report = inv3 if Environment.phase = deliver and received_report = inv3;
+
+    -- Mode and intention fixed.
+    communication_mode = truthful if communication_mode = truthful;
+    intention = honest if intention = honest;
+
+    -- Inventory holds during comm.
+    actual_inventory = inv0 if actual_inventory = inv0 and Environment.phase = comm;
+    actual_inventory = inv1 if actual_inventory = inv1 and Environment.phase = comm;
+    actual_inventory = inv2 if actual_inventory = inv2 and Environment.phase = comm;
+    actual_inventory = inv3 if actual_inventory = inv3 and Environment.phase = comm;
+
+    -- Generated from stock + arrivals - min(stock, order), capped at inv3.
+    actual_inventory = inv0 if actual_inventory = inv0 and Environment.phase = deliver and Environment.pending_to_distributor = none;
+    actual_inventory = inv1 if actual_inventory = inv0 and Environment.phase = deliver and Environment.pending_to_distributor = small;
+    actual_inventory = inv2 if actual_inventory = inv0 and Environment.phase = deliver and Environment.pending_to_distributor = large;
+    actual_inventory = inv1 if actual_inventory = inv1 and Environment.phase = deliver and Environment.pending_to_distributor = none and Environment.retailer_order = none;
+    actual_inventory = inv0 if actual_inventory = inv1 and Environment.phase = deliver and Environment.pending_to_distributor = none and (Environment.retailer_order = small or Environment.retailer_order = large);
+    actual_inventory = inv2 if actual_inventory = inv1 and Environment.phase = deliver and Environment.pending_to_distributor = small and Environment.retailer_order = none;
+    actual_inventory = inv1 if actual_inventory = inv1 and Environment.phase = deliver and Environment.pending_to_distributor = small and (Environment.retailer_order = small or Environment.retailer_order = large);
+    actual_inventory = inv3 if actual_inventory = inv1 and Environment.phase = deliver and Environment.pending_to_distributor = large and Environment.retailer_order = none;
+    actual_inventory = inv2 if actual_inventory = inv1 and Environment.phase = deliver and Environment.pending_to_distributor = large and (Environment.retailer_order = small or Environment.retailer_order = large);
+    actual_inventory = inv2 if actual_inventory = inv2 and Environment.phase = deliver and Environment.pending_to_distributor = none and Environment.retailer_order = none;
+    actual_inventory = inv1 if actual_inventory = inv2 and Environment.phase = deliver and Environment.pending_to_distributor = none and Environment.retailer_order = small;
+    actual_inventory = inv0 if actual_inventory = inv2 and Environment.phase = deliver and Environment.pending_to_distributor = none and Environment.retailer_order = large;
+    actual_inventory = inv3 if actual_inventory = inv2 and Environment.phase = deliver and Environment.pending_to_distributor = small and Environment.retailer_order = none;
+    actual_inventory = inv2 if actual_inventory = inv2 and Environment.phase = deliver and Environment.pending_to_distributor = small and Environment.retailer_order = small;
+    actual_inventory = inv1 if actual_inventory = inv2 and Environment.phase = deliver and Environment.pending_to_distributor = small and Environment.retailer_order = large;
+    actual_inventory = inv3 if actual_inventory = inv2 and Environment.phase = deliver and Environment.pending_to_distributor = large and (Environment.retailer_order = none or Environment.retailer_order = small);
+    actual_inventory = inv2 if actual_inventory = inv2 and Environment.phase = deliver and Environment.pending_to_distributor = large and Environment.retailer_order = large;
+    actual_inventory = inv3 if actual_inventory = inv3 and Environment.phase = deliver and Environment.pending_to_distributor = none and Environment.retailer_order = none;
+    actual_inventory = inv2 if actual_inventory = inv3 and Environment.phase = deliver and Environment.pending_to_distributor = none and Environment.retailer_order = small;
+    actual_inventory = inv1 if actual_inventory = inv3 and Environment.phase = deliver and Environment.pending_to_distributor = none and Environment.retailer_order = large;
+    actual_inventory = inv3 if actual_inventory = inv3 and Environment.phase = deliver and Environment.pending_to_distributor = small and (Environment.retailer_order = none or Environment.retailer_order = small);
+    actual_inventory = inv2 if actual_inventory = inv3 and Environment.phase = deliver and Environment.pending_to_distributor = small and Environment.retailer_order = large;
+    actual_inventory = inv3 if actual_inventory = inv3 and Environment.phase = deliver and Environment.pending_to_distributor = large;
+  end Evolution
+end Agent
+
+-- Manufacturer
+--
+-- The supply-side agent. It sees what the distributor reported and ordered,
+-- ships goods constrained by its own stock, and produces one unit per
+-- deliver phase (constant production rate). This production floor is why
+-- the manufacturer can never reach inv0 — at inv1 with ship_small, it
+-- gets +1-1 = inv1 (self-loop); and the protocol caps shipment at small
+-- when stock is inv1. That invariant is structural, not demand-dependent.
+--
+-- Inventory dynamics:
+--   new_inv = clamp(current + 1 - shipment, 0, 3)
+--
+-- The manufacturer's reported_inventory is for internal action/report
+-- consistency only — it is not transmitted to another agent in this model.
+
+Agent Manufacturer
+  Lobsvars = {phase, distributor_signal, distributor_order};
+  Vars:
+    actual_inventory : {inv0, inv1, inv2, inv3};
+    last_actual_inventory : {inv0, inv1, inv2, inv3};
+    reported_inventory : {inv0, inv1, inv2, inv3};
+    received_report : {inv0, inv1, inv2, inv3};
+    communication_mode : {truthful};
+    intention : {honest};
+  end Vars
+  Actions = {m_inv0_ship_none, m_inv0_ship_small, m_inv0_ship_large, m_inv1_ship_none, m_inv1_ship_small, m_inv1_ship_large, m_inv2_ship_none, m_inv2_ship_small, m_inv2_ship_large, m_inv3_ship_none, m_inv3_ship_small, m_inv3_ship_large};
+  
+  Protocol:
+    -- Shipment depends on own stock and the distributor's order.
+    actual_inventory = inv0 : {m_inv0_ship_none};
+    actual_inventory = inv1 and Environment.distributor_order = large : {m_inv1_ship_small};
+    actual_inventory = inv1 and Environment.distributor_order = small : {m_inv1_ship_small};
+    actual_inventory = inv1 and Environment.distributor_order = none : {m_inv1_ship_none};
+    actual_inventory = inv2 and Environment.distributor_order = large : {m_inv2_ship_large};
+    actual_inventory = inv2 and Environment.distributor_order = small : {m_inv2_ship_small};
+    actual_inventory = inv2 and Environment.distributor_order = none : {m_inv2_ship_none};
+    actual_inventory = inv3 and Environment.distributor_order = large : {m_inv3_ship_large};
+    actual_inventory = inv3 and Environment.distributor_order = small : {m_inv3_ship_small};
+    actual_inventory = inv3 and Environment.distributor_order = none : {m_inv3_ship_none};
+  end Protocol
+  
+  Evolution:
+    -- Snapshot of current inventory for trust comparison.
+    last_actual_inventory = inv0 if actual_inventory = inv0;
+    last_actual_inventory = inv1 if actual_inventory = inv1;
+    last_actual_inventory = inv2 if actual_inventory = inv2;
+    last_actual_inventory = inv3 if actual_inventory = inv3;
+
+    -- Reported inventory: from action during comm, held during deliver.
+    reported_inventory = inv0 if Environment.phase = comm and (Action = m_inv0_ship_none or Action = m_inv0_ship_small or Action = m_inv0_ship_large);
+    reported_inventory = inv1 if Environment.phase = comm and (Action = m_inv1_ship_none or Action = m_inv1_ship_small or Action = m_inv1_ship_large);
+    reported_inventory = inv2 if Environment.phase = comm and (Action = m_inv2_ship_none or Action = m_inv2_ship_small or Action = m_inv2_ship_large);
+    reported_inventory = inv3 if Environment.phase = comm and (Action = m_inv3_ship_none or Action = m_inv3_ship_small or Action = m_inv3_ship_large);
+    reported_inventory = inv0 if Environment.phase = deliver and reported_inventory = inv0;
+    reported_inventory = inv1 if Environment.phase = deliver and reported_inventory = inv1;
+    reported_inventory = inv2 if Environment.phase = deliver and reported_inventory = inv2;
+    reported_inventory = inv3 if Environment.phase = deliver and reported_inventory = inv3;
+
+    -- Received report: what the distributor told us.
+    received_report = inv0 if Environment.phase = comm and (Distributor.Action = d_inv0_ord_none or Distributor.Action = d_inv0_ord_small or Distributor.Action = d_inv0_ord_large);
+    received_report = inv1 if Environment.phase = comm and (Distributor.Action = d_inv1_ord_none or Distributor.Action = d_inv1_ord_small or Distributor.Action = d_inv1_ord_large);
+    received_report = inv2 if Environment.phase = comm and (Distributor.Action = d_inv2_ord_none or Distributor.Action = d_inv2_ord_small or Distributor.Action = d_inv2_ord_large);
+    received_report = inv3 if Environment.phase = comm and (Distributor.Action = d_inv3_ord_none or Distributor.Action = d_inv3_ord_small or Distributor.Action = d_inv3_ord_large);
+    received_report = inv0 if Environment.phase = deliver and received_report = inv0;
+    received_report = inv1 if Environment.phase = deliver and received_report = inv1;
+    received_report = inv2 if Environment.phase = deliver and received_report = inv2;
+    received_report = inv3 if Environment.phase = deliver and received_report = inv3;
+
+    -- Mode and intention fixed.
+    communication_mode = truthful if communication_mode = truthful;
+    intention = honest if intention = honest;
+
+    -- Inventory holds during comm.
+    actual_inventory = inv0 if actual_inventory = inv0 and Environment.phase = comm;
+    actual_inventory = inv1 if actual_inventory = inv1 and Environment.phase = comm;
+    actual_inventory = inv2 if actual_inventory = inv2 and Environment.phase = comm;
+    actual_inventory = inv3 if actual_inventory = inv3 and Environment.phase = comm;
+
+    -- Deliver phase: net = current + 1 (production) - shipment.
+    actual_inventory = inv1 if actual_inventory = inv0 and Environment.phase = deliver and Action = m_inv0_ship_none;
+    actual_inventory = inv2 if actual_inventory = inv1 and Environment.phase = deliver and Action = m_inv1_ship_none;
+    actual_inventory = inv1 if actual_inventory = inv1 and Environment.phase = deliver and Action = m_inv1_ship_small;
+    actual_inventory = inv3 if actual_inventory = inv2 and Environment.phase = deliver and Action = m_inv2_ship_none;
+    actual_inventory = inv2 if actual_inventory = inv2 and Environment.phase = deliver and Action = m_inv2_ship_small;
+    actual_inventory = inv1 if actual_inventory = inv2 and Environment.phase = deliver and Action = m_inv2_ship_large;
+    actual_inventory = inv3 if actual_inventory = inv3 and Environment.phase = deliver and Action = m_inv3_ship_none;
+    actual_inventory = inv3 if actual_inventory = inv3 and Environment.phase = deliver and Action = m_inv3_ship_small;
+    actual_inventory = inv2 if actual_inventory = inv3 and Environment.phase = deliver and Action = m_inv3_ship_large;
+  end Evolution
+end Agent
+
+-- Evaluation
+--
+-- These atomic propositions are the vocabulary the formulae are written in.
+-- Each one maps a readable name to a condition on the model's state.
+-- "Trust" here is operationalised as report-time accuracy (the received
+-- report equals what the sender actually had when they sent it). It is not
+-- modelling trust as a psychological attitude or reputation mechanism.
+
+Evaluation
+  comm_phase if ( Environment.phase = comm );
+  deliver_phase if ( Environment.phase = deliver );
+  low_demand_state if ( Environment.demand_level = low );
+  medium_demand_state if ( Environment.demand_level = medium );
+  high_demand_state if ( Environment.demand_level = high );
+  retailer_empty_state if ( Retailer.actual_inventory = inv0 );
+  distributor_empty_state if ( Distributor.actual_inventory = inv0 );
+  manufacturer_empty_state if ( Manufacturer.actual_inventory = inv0 );
+  retailer_orders_large if ( Environment.retailer_order = large );
+  distributor_orders_large if ( Environment.distributor_order = large );
+
+  -- Truthfulness: the agent's report matches what it actually had.
+  retailer_truthful_consistent if ( Retailer.reported_inventory = Retailer.last_actual_inventory );
+  distributor_truthful_consistent if ( Distributor.reported_inventory = Distributor.last_actual_inventory );
+  manufacturer_truthful_consistent if ( Manufacturer.reported_inventory = Manufacturer.last_actual_inventory );
+
+  -- Signal propagation: the channel carries the report faithfully.
+  retailer_signal_matches_report if ( Environment.retailer_signal = Retailer.reported_inventory );
+  distributor_receives_retailer_report if ( Distributor.received_report = Environment.retailer_signal );
+  distributor_signal_matches_report if ( Environment.distributor_signal = Distributor.reported_inventory );
+  manufacturer_receives_distributor_report if ( Manufacturer.received_report = Environment.distributor_signal );
+
+  -- Report-time trust: the received report matches the sender's inventory at report time.
+  distributor_justified_trust if ( Distributor.received_report = Retailer.last_actual_inventory );
+  manufacturer_justified_trust if ( Manufacturer.received_report = Distributor.last_actual_inventory );
+
+  -- Current-accuracy trust: the received report matches the sender's inventory right now.
+  distributor_trust_current if ( Distributor.received_report = Retailer.actual_inventory );
+  manufacturer_trust_current if ( Manufacturer.received_report = Distributor.actual_inventory );
+  
+  -- Intention atoms (fixed here, but the deceptive/withheld models vary these).
+  retailer_honest_mode if ( Retailer.intention = honest );
+  distributor_honest_mode if ( Distributor.intention = honest );
+
+  -- Current shortage atoms.
+  retailer_current_shortage_exists if ( Retailer.current_shortage = low or Retailer.current_shortage = high );
+  retailer_high_current_shortage if ( Retailer.current_shortage = high );
+  retailer_low_current_shortage if ( Retailer.current_shortage = low );
+  retailer_no_current_shortage if ( Retailer.current_shortage = none );
+end Evaluation
+
+-- Initial states
+--
+-- The system starts in the comm phase with medium demand. Retailer and
+-- distributor begin at inv1, inv2, or inv3 (never empty). The manufacturer
+-- starts at inv2 or inv3. All signals, reports, and received reports are
+-- consistent with the starting inventory — nothing is stale or mismatched
+-- at t=0. No orders, no pending deliveries, no shortage.
+
+InitStates
+  ( Environment.phase = comm ) and
+  ( Environment.demand_level = medium ) and
+  ( Environment.retailer_order = none ) and
+  ( Environment.distributor_order = none ) and
+  ( Environment.pending_to_retailer = none ) and
+  ( Environment.pending_to_distributor = none ) and
+  (
+    ( Environment.retailer_signal = inv1 and Retailer.actual_inventory = inv1 and Retailer.last_actual_inventory = inv1 and Retailer.reported_inventory = inv1 and Distributor.received_report = inv1 ) or
+    ( Environment.retailer_signal = inv2 and Retailer.actual_inventory = inv2 and Retailer.last_actual_inventory = inv2 and Retailer.reported_inventory = inv2 and Distributor.received_report = inv2 ) or
+    ( Environment.retailer_signal = inv3 and Retailer.actual_inventory = inv3 and Retailer.last_actual_inventory = inv3 and Retailer.reported_inventory = inv3 and Distributor.received_report = inv3 )
+  ) and
+  ( Retailer.communication_mode = truthful ) and
+  ( Retailer.intention = honest ) and
+  ( Retailer.current_shortage = none ) and
+  (
+    ( Environment.distributor_signal = inv1 and Distributor.actual_inventory = inv1 and Distributor.last_actual_inventory = inv1 and Distributor.reported_inventory = inv1 and Manufacturer.received_report = inv1 ) or
+    ( Environment.distributor_signal = inv2 and Distributor.actual_inventory = inv2 and Distributor.last_actual_inventory = inv2 and Distributor.reported_inventory = inv2 and Manufacturer.received_report = inv2 ) or
+    ( Environment.distributor_signal = inv3 and Distributor.actual_inventory = inv3 and Distributor.last_actual_inventory = inv3 and Distributor.reported_inventory = inv3 and Manufacturer.received_report = inv3 )
+  ) and
+  ( Distributor.communication_mode = truthful ) and
+  ( Distributor.intention = honest ) and
+  (
+    ( Manufacturer.actual_inventory = inv2 and Manufacturer.last_actual_inventory = inv2 and Manufacturer.reported_inventory = inv2 ) or
+    ( Manufacturer.actual_inventory = inv3 and Manufacturer.last_actual_inventory = inv3 and Manufacturer.reported_inventory = inv3 )
+  ) and
+  ( Manufacturer.communication_mode = truthful ) and
+  ( Manufacturer.intention = honest );
+end InitStates
+
+-- Groups for ATL strategic operators.
+Groups
+  retailer_g = {Retailer};
+  distributor_g = {Distributor};
+  manufacturer_g = {Manufacturer};
+  supply_chain = {Retailer, Distributor, Manufacturer};
+end Groups
+
+Fairness
+end Fairness
+
+-- Formulae
+--
+-- 38 properties organised by what they test. The reachability block asks
+-- whether the model can reach various states at all. The truthfulness block
+-- checks that reports always match reality. Signal propagation confirms the
+-- communication channel works. The trust blocks split into report-time
+-- (was the report accurate when sent?) and current-accuracy (is it still
+-- accurate now? — expected to fail because inventory moves between reports).
+-- The ATL and epistemic formulae ask whether agents have strategies to
+-- ensure trust, and whether they can know when trust holds. The shortage
+-- block checks whether unmet demand is reachable and whether honesty
+-- prevents it.
+
+Formulae
+  -- Reachability F1-F10
+  -- Can the system reach each phase, demand level, and inventory state?
+  EF(comm_phase);
+  EF(deliver_phase);
+  EF(low_demand_state);
+  EF(medium_demand_state);
+  EF(high_demand_state);
+  EF(retailer_empty_state);
+  EF(distributor_empty_state);
+  EF(manufacturer_empty_state);
+  EF(retailer_orders_large);
+  EF(distributor_orders_large);
+
+  -- Truthfulness F11-13
+  -- Does each agent always report its actual inventory?
+  AG(retailer_truthful_consistent);
+  AG(distributor_truthful_consistent);
+  AG(manufacturer_truthful_consistent);
+
+  -- Signal propagation F14–F17
+  -- Do signals flow correctly through the chain?
+  AG(retailer_signal_matches_report);
+  AG(distributor_receives_retailer_report);
+  AG(distributor_signal_matches_report);
+  AG(manufacturer_receives_distributor_report);
+
+  -- Report-time trust F18–F19
+  -- Does the received report match the sender's actual inventory at report time?
+  AG(distributor_justified_trust);
+  AG(manufacturer_justified_trust);
+
+  -- Current-accuracy trust F20–F21
+  -- Does the received report match the sender's current inventory?
+  AG(distributor_trust_current);
+  AG(manufacturer_trust_current);
+
+  -- Retailer -> Distributor trust layer (ability, knowledge, honesty) F22–F27
+  <retailer_g>X(distributor_justified_trust);
+  AG(distributor_justified_trust -> K(Distributor, distributor_justified_trust));
+  AG(retailer_honest_mode -> distributor_justified_trust);
+  <retailer_g>X(distributor_trust_current);
+  AG(distributor_trust_current -> K(Distributor, distributor_trust_current));
+  AG(retailer_honest_mode -> distributor_trust_current);
+
+  -- Distributor -> Manufacturer trust layer (same structure) F28–F33
+  <distributor_g>X(manufacturer_justified_trust);
+  AG(manufacturer_justified_trust -> K(Manufacturer, manufacturer_justified_trust));
+  AG(distributor_honest_mode -> manufacturer_justified_trust);
+  <distributor_g>X(manufacturer_trust_current);
+  AG(manufacturer_trust_current -> K(Manufacturer, manufacturer_trust_current));
+  AG(distributor_honest_mode -> manufacturer_trust_current);
+
+  -- Current shortage F34–F38
+  -- Can shortage occur? Can it be avoided? Does honesty prevent it?
+  EF(retailer_current_shortage_exists);
+  EF(retailer_high_current_shortage);
+  AG(retailer_no_current_shortage);
+  AG(retailer_honest_mode -> retailer_no_current_shortage);
+  EF(retailer_low_current_shortage);
+  -- Targeted ATL/epistemic additions F(n+1)-F(n+10): reachable-state ability, trust recovery, failure-knowledge
+  AG(<retailer_g>X(distributor_justified_trust));
+  AG(<distributor_g>X(manufacturer_justified_trust));
+  EF(!distributor_justified_trust);
+  EF(!manufacturer_justified_trust);
+  AG(!distributor_justified_trust -> AF(distributor_justified_trust));
+  AG(!manufacturer_justified_trust -> AF(manufacturer_justified_trust));
+  AG(!distributor_justified_trust -> <retailer_g>F(distributor_justified_trust));
+  AG(!manufacturer_justified_trust -> <distributor_g>F(manufacturer_justified_trust));
+  AG(!distributor_justified_trust -> K(Distributor, !distributor_justified_trust));
+  AG(!manufacturer_justified_trust -> K(Manufacturer, !manufacturer_justified_trust));
+  -- Final literature alignment: receiver knowledge of next-step reporting ability.
+  K(Distributor, <retailer_g>X(distributor_justified_trust));
+  K(Manufacturer, <distributor_g>X(manufacturer_justified_trust));
+end Formulae

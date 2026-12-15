@@ -1,0 +1,16 @@
+Trace state A,Trace state B,Agent,Field,Value in A,Value in B,Distributor observes
+9,10,Environment,phase,deliver,deliver,Yes
+9,10,Environment,retailer_signal,inv0,inv0,Yes
+9,10,Environment,retailer_order,large,large,Yes
+9,10,Environment,pending_to_retailer,none,none,Yes
+9,10,Environment,pending_to_distributor,large,large,Yes
+9,10,Distributor,actual_inventory,inv1,inv1,Yes
+9,10,Distributor,last_actual_inventory,inv1,inv1,Yes
+9,10,Distributor,reported_inventory,inv1,inv1,Yes
+9,10,Distributor,received_report,inv0,inv0,Yes
+9,10,Distributor,communication_mode,truthful,truthful,Yes
+9,10,Distributor,intention,deceptive,deceptive,Yes
+9,10,Environment,retailer_stock_at_report,inv1,inv1,No
+9,10,Environment,retailer_stock_reading,inv0,inv1,No
+9,10,Retailer,intention,honest,deceptive,No
+9,10,Retailer,communication_mode,truthful,deceptive,No

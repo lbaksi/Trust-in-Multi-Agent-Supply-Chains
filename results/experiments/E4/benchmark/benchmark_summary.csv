@@ -1,0 +1,5 @@
+Workload,Rounds,Reachable states,Median formula seconds,Min formula seconds,Max formula seconds,Median MCMAS seconds,Min MCMAS seconds,Max MCMAS seconds,Median BDD bytes,Min BDD bytes,Max BDD bytes
+core_ability,5,16818,0.013,0.011,0.015,0.437,0.334,0.694,12434240,12434240,12434240
+two_goals_ability,5,33636,0.022,0.016,0.031,0.618,0.558,0.941,14157408,14157408,14157408
+two_goals_guarded_ability,5,33636,0.029,0.02,0.07,0.633,0.549,1.812,14263808,14263808,14263808
+two_goals_guarded_trust,5,33636,0.027,0.02,0.046,1.024,0.546,1.256,14370208,14370208,14370208

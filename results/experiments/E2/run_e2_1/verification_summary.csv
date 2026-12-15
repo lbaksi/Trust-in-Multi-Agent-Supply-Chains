@@ -1,0 +1,7 @@
+Policy,Goals enabled,Reachable states,Labelled transitions,Initial states,Episodes
+order_based,both,53,54,2,3
+order_based,induce_larger_order,35,36,1,2
+order_based,inform_accurately,18,18,1,1
+signal_based,both,51,52,2,3
+signal_based,induce_larger_order,33,34,1,2
+signal_based,inform_accurately,18,18,1,1

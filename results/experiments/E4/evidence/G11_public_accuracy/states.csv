@@ -1,0 +1,4 @@
+State role,Core state,Phase,Actual goal,Current stock,Stock at reporting,Received report
+Initial,0,comm,accuracy,inv3,inv3,inv3
+Accurate,20,deliver,accuracy,inv3,inv3,inv3
+Inaccurate,31,deliver,accuracy,inv3,inv3,inv2

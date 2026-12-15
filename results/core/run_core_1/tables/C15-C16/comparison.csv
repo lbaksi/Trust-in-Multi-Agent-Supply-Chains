@@ -1,0 +1,7 @@
+Core ID,Model,Link,Verdict,Reachable states,Failure states,Failures receiver cannot recognise,Result
+C15,M1 Truthful,Retailer → Distributor,TRUE,1505,0,0,Failure is unreachable
+C15,M2 Deceptive,Retailer → Distributor,FALSE,16818,5848,3028,An inventory report can hide failure
+C15,M3 Withheld,Retailer → Distributor,TRUE,23810,11896,0,All failures have no_report
+C16,M1 Truthful,Distributor → Manufacturer,TRUE,1505,0,0,Failure is unreachable
+C16,M2 Deceptive,Distributor → Manufacturer,FALSE,16818,7668,4644,An inventory report can hide failure
+C16,M3 Withheld,Distributor → Manufacturer,TRUE,23810,11896,0,All failures have no_report

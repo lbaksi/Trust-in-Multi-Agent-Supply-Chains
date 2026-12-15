@@ -1,0 +1,17 @@
+Model,Core ID,Role,Trace state,Full graph state,Phase,Sender intention,Reporting mode,Recorded stock,Received report,Report-time accuracy
+M2 Deceptive,I01,Before reporting,2,1557,Communication,deceptive,deceptive,inv3,inv2,FALSE
+M2 Deceptive,I01,Honest label and reporting failure,3,2522,Delivery,honest,deceptive,inv1,inv0,FALSE
+M2 Deceptive,I02,Before reporting,4,2776,Communication,deceptive,truthful,inv0,inv0,TRUE
+M2 Deceptive,I02,Honest label and reporting failure,5,3908,Delivery,honest,deceptive,inv1,inv0,FALSE
+M2 Deceptive,I05,Honest intention label,1,237,Delivery,honest,deceptive,inv1,inv0,FALSE
+M2 Deceptive,I05,Indistinguishable alternative,2,50,Delivery,deceptive,deceptive,inv1,inv0,FALSE
+M2 Deceptive,I06,Honest intention label,0,3,Communication,honest,truthful,inv3,inv3,TRUE
+M2 Deceptive,I06,Indistinguishable alternative,1,2713,Communication,deceptive,truthful,inv3,inv3,TRUE
+M3 Withheld,I01,Before reporting,0,4,Communication,honest,communicating,inv1,inv1,TRUE
+M3 Withheld,I01,Honest label and reporting failure,1,125,Delivery,honest,withholding,inv1,no_report,FALSE
+M3 Withheld,I02,Before reporting,0,8,Communication,honest,communicating,inv1,inv1,TRUE
+M3 Withheld,I02,Honest label and reporting failure,1,221,Delivery,honest,withholding,inv1,no_report,FALSE
+M3 Withheld,I05,Honest intention label,1,387,Delivery,honest,communicating,inv1,inv1,TRUE
+M3 Withheld,I05,Indistinguishable alternative,2,1990,Delivery,deceptive,communicating,inv1,inv1,TRUE
+M3 Withheld,I06,Honest intention label,1,226,Delivery,honest,withholding,inv1,no_report,FALSE
+M3 Withheld,I06,Indistinguishable alternative,2,2446,Delivery,deceptive,withholding,inv1,no_report,FALSE

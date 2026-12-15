@@ -1,0 +1,6 @@
+Trace state,Full graph state,Phase,Demand,Retailer recorded stock,Distributor’s report,Report-time accuracy
+0,16,Communication,medium,inv2,inv2,TRUE
+1,454,Delivery,medium,inv2,inv2,TRUE
+2,437,Delivery,medium,inv2,inv2,TRUE
+3,453,Delivery,medium,inv2,inv2,TRUE
+4,461,Delivery,medium,inv2,inv2,TRUE

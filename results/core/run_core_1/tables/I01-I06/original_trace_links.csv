@@ -1,0 +1,18 @@
+Model,Core ID,Relation,From trace,To trace,From full graph,To full graph,Joint action or receiver
+M2 Deceptive,I01,Transition,0,1,13,371,<env_comm_med;r_dint_inv2_ord_none;d_hint_under_inv1_ord_small;m_inv3_ship_none>
+M2 Deceptive,I01,Transition,1,2,371,1557,<env_del_med_med;r_hint_inv2_ord_none;d_hint_under_inv1_ord_small;m_inv3_ship_small>
+M2 Deceptive,I01,Transition,2,3,1557,2522,<env_comm_med;r_hint_inv0_ord_large;d_hint_under_inv1_ord_small;m_inv3_ship_small>
+M2 Deceptive,I02,Transition,0,1,1,44,<env_comm_med;r_dint_inv1_ord_large;d_dint_under_inv1_ord_small;m_inv3_ship_none>
+M2 Deceptive,I02,Transition,1,2,44,576,<env_del_med_med;r_hint_inv1_ord_small;d_hint_truth_inv1_ord_large;m_inv3_ship_small>
+M2 Deceptive,I02,Transition,2,3,576,2010,<env_comm_med;r_hint_inv0_ord_large;d_dint_truth_inv0_ord_large;m_inv3_ship_small>
+M2 Deceptive,I02,Transition,3,4,2010,2776,<env_del_med_med;r_hint_inv0_ord_large;d_hint_truth_inv0_ord_large;m_inv3_ship_large>
+M2 Deceptive,I02,Transition,4,5,2776,3908,<env_comm_med;r_dint_inv0_ord_large;d_hint_under_inv1_ord_large;m_inv2_ship_large>
+M2 Deceptive,I05,Transition,0,1,7,237,<env_comm_med;r_hint_inv0_ord_small;d_hint_truth_inv1_ord_small;m_inv2_ship_none>
+M2 Deceptive,I05,Same observations,1,2,237,50,Distributor
+M2 Deceptive,I06,Same observations,0,1,3,2713,Manufacturer
+M3 Withheld,I01,Transition,0,1,4,125,<env_comm_med;r_hint_wth_ord_small;d_dint_inv2_ord_none;m_inv2_ship_none>
+M3 Withheld,I02,Transition,0,1,8,221,<env_comm_med;r_dint_wth_ord_large;d_hint_wth_inv1_ord_small;m_inv2_ship_none>
+M3 Withheld,I05,Transition,0,1,14,387,<env_comm_med;r_hint_inv1_ord_small;d_hint_inv3_ord_none;m_inv3_ship_none>
+M3 Withheld,I05,Same observations,1,2,387,1990,Distributor
+M3 Withheld,I06,Transition,0,1,8,226,<env_comm_med;r_hint_wth_ord_large;d_hint_wth_inv1_ord_small;m_inv2_ship_none>
+M3 Withheld,I06,Same observations,1,2,226,2446,Manufacturer

@@ -1,0 +1,90 @@
+E5. Intention constrains reporting
+7 December 2026
+
+Question
+
+Can an upstream receiver tell whether an inventory report was sent with
+honest or deceptive intention when honest senders must report accurately?
+The experiment covers Retailer to Distributor and Distributor to Manufacturer
+in Deceptive and Withheld.
+
+Design [recorded]
+
+The project plan predicted that the restriction would reveal deceptive
+intention after a missing report in Withheld. It predicted continued
+uncertainty after an underreport in Deceptive.
+
+Implementation
+
+Each communication action chooses the report, the order and the intention
+prefix together. During communication E5 removes the honest-prefix actions
+that would underreport in M2 or withhold in M3. The deceptive prefix still
+permits accurate or misleading reporting. At delivery the original protocols
+apply. The intention field records the prefix of the last communication
+action and holds through delivery alongside the report. Every variant keeps
+the corrected core initial-state predicate with its 18 stock combinations.
+The physical transition rules and observation lists are identical across each
+matched pair. The model files have a focused E5 formula suite.
+
+Results [measured]
+
+The four variants checked 56 formula verdicts without deadlocks. The audit
+recovered the same verdicts from the exported states and observation classes.
+The restricted graphs match the permitted part of the corrected core exports.
+Both modes retain the same 1,187 physical states and 2,506 physical source
+and destination pairs per condition. Those projections include stock, phase,
+demand, orders, pending shipments and Retailer shortage.
+
+Honest intention implies report-time accuracy on both links after adding the
+restriction. Accurate reports are reachable. After an accurate report, the
+receiver never knows that the sender's intention was honest. An honest and a
+deceptive sender can both choose the accurate report.
+
+The Withheld prediction holds on both links. Every missing report after
+communication reveals deceptive intention. There are 1,932 such states per
+link and no missing report in those states is ambiguous.
+
+The Deceptive prediction needs revision. At the Retailer-to-Distributor link,
+334 of 674 post-communication underreport states reveal deceptive intention.
+At the Distributor-to-Manufacturer link, 462 of 1,284 reveal it. The remaining
+underreports are compatible with an honest report in the receiver's
+observation class.
+
+In the M2 map, E5 state 32 has a received report of inv0 and a stored Retailer
+order of small. The Retailer protocol requires a large order at inv0, so
+the observed combination rules out the truthful explanation under E5. In
+the independent control, an honest prefix can accompany that same
+underreport. In the ambiguous M2 pair, E5 states 18 and 58 give the Distributor
+the same observations, including received inv2 and order none. The Retailer's
+recorded stock is inv3 in state 18 and inv2 in state 58. The corresponding
+private intentions are deceptive and honest.
+
+The restriction reduces reachable states from 16,818 to 10,726 in M2 and
+from 23,810 to 13,401 in M3. These are model-state counts. Counts of disclosure
+states describe the reachable graph and are not probabilities.
+
+Evidence and reproduction
+
+formulae.csv names the checks. run_e5_1/ contains the raw MCMAS logs, the
+two restricted graph exports, verdicts.csv, knowledge_counts.csv, graph_checks.csv
+and maps/ with the state tables. The independent controls use the saved
+corrected core graphs. A FALSE verdict for a statement that knowledge never
+occurs means there is a reachable counterexample. The unreachable-report
+checks identify which implication antecedents are present.
+
+From Final_Project_Submission:
+
+MCMAS="/Users/lalebaksi/Downloads/mcmas-1.3.0/mcmas"
+E5="$PWD/results/experiments/E5"
+
+python3 -B scripts/intention_reporting.py run \
+  "$E5" "$E5/run_e5_2" --mcmas "$MCMAS"
+
+python3 -B scripts/intention_reporting.py audit \
+  "$E5" "$E5/run_e5_2" "$PWD/results/core/run_core_1"
+
+To rebuild the four ISPL variants, use a new output folder.
+
+python3 -B scripts/intention_reporting.py build \
+  "$PWD" "$PWD/results/experiments/E5_rebuild"
+

@@ -1,0 +1,7 @@
+model,condition,core_id,original_full_id,step,from_trace_state,to_trace_state,from_full_graph_state,to_full_graph_state,environment_action,retailer_action,distributor_action,manufacturer_action,original_joint_action
+M1,Truthful,C03,F20,1,0,1,0,18,env_comm_med,r_inv3_ord_none,d_inv3_ord_none,m_inv3_ship_none,<env_comm_med;r_inv3_ord_none;d_inv3_ord_none;m_inv3_ship_none>
+M1,Truthful,C03,F20,2,1,2,18,48,env_del_med_low,r_inv3_ord_none,d_inv3_ord_none,m_inv3_ship_none,<env_del_med_low;r_inv3_ord_none;d_inv3_ord_none;m_inv3_ship_none>
+M2,Deceptive,C03,F20,1,0,1,4,161,env_comm_med,r_dint_inv2_ord_small,d_hint_under_inv2_ord_none,m_inv2_ship_none,<env_comm_med;r_dint_inv2_ord_small;d_hint_under_inv2_ord_none;m_inv2_ship_none>
+M2,Deceptive,C03,F20,2,1,2,161,928,env_del_med_high,r_dint_inv2_ord_small,d_hint_under_inv2_ord_small,m_inv2_ship_none,<env_del_med_high;r_dint_inv2_ord_small;d_hint_under_inv2_ord_small;m_inv2_ship_none>
+M3,Withheld,C03,F20,1,0,1,7,189,env_comm_med,r_dint_inv1_ord_large,d_dint_wth_inv1_ord_small,m_inv3_ship_none,<env_comm_med;r_dint_inv1_ord_large;d_dint_wth_inv1_ord_small;m_inv3_ship_none>
+M3,Withheld,C03,F20,2,1,2,189,1013,env_del_med_med,r_dint_inv1_ord_small,d_dint_wth_inv1_ord_large,m_inv3_ship_small,<env_del_med_med;r_dint_inv1_ord_small;d_dint_wth_inv1_ord_large;m_inv3_ship_small>

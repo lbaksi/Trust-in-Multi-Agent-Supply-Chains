@@ -1,0 +1,147 @@
+************************************************************************
+                       MCMAS v1.3.0 
+
+ This software comes with ABSOLUTELY NO WARRANTY, to the extent
+ permitted by applicable law. 
+
+ Please check http://vas.doc.ic.ac.uk/tools/mcmas/ for the latest release.
+ Please send any feedback to <mcmas@imperial.ac.uk>
+************************************************************************
+
+Command line: /Users/lalebaksi/Downloads/mcmas-1.3.0/mcmas -v 2 -u -k /Users/lalebaksi/Library/Mobile Documents/com~apple~CloudDocs/A_MSc Data Science_City Uni/INM363_Individual Project/ISPL and MCMAS/Final_Project_Submission/results/core/run_core_1/M3/vacuity/probe.ispl
+
+/Users/lalebaksi/Library/Mobile Documents/com~apple~CloudDocs/A_MSc Data Science_City Uni/INM363_Individual Project/ISPL and MCMAS/Final_Project_Submission/results/core/run_core_1/M3/vacuity/probe.ispl has been parsed successfully.
+Global syntax checking...
+1
+1
+1
+Done
+Encoding BDD parameters...
+
+  Building BDDs variables...Done: 51 for local states, 18 for actions.
+Building partial transition relation...
+
+      Processing Environment: protocol... done, evolution...done, local transition relation...done. 0.009 seconds
+      Processing Retailer: protocol... done, evolution...done, local transition relation...done. 0.007 seconds
+      Processing Distributor: protocol... done, evolution...done, local transition relation...done. 0.026 seconds
+      Processing Manufacturer: protocol... done, evolution...done, local transition relation...done. 0.001 seconds
+It took 0.043 seconds to encode transition relation.
+Building BDD for initial states...
+It took 0.015 seconds to encode initial states.
+Building reachable state space...
+    Computing depth 1
+    Computing depth 2
+    Computing depth 3
+    Computing depth 4
+    Computing depth 5
+    Computing depth 6
+    Computing depth 7
+    Computing depth 8
+    Computing depth 9
+    Computing depth 10
+    Computing depth 11
+    Computing depth 12
+    Computing depth 13
+    Computing depth 14
+    Computing depth 15
+    Computing depth 16
+    Computing depth 17
+    Computing depth 18
+    Computing depth 19
+    Computing depth 20
+    Computing depth 21
+    Computing depth 22
+    Computing depth 23
+    Computing depth 24
+    Computing depth 25
+    Computing depth 26
+    Computing depth 27
+It took 0.199 seconds to generate state space.
+There is no deadlock state in the model!
+Checking formulae...
+Verifying properties...
+  Formula number 1: (AG (! distributor_trust_current)), is FALSE in the model
+  time for checking formula 1 = 0.002
+  Formula number 2: (EF distributor_trust_current), is TRUE in the model
+  time for checking formula 2 = 0.001
+  Formula number 3: (AG (! manufacturer_trust_current)), is FALSE in the model
+  time for checking formula 3 = 0.002
+  Formula number 4: (EF manufacturer_trust_current), is TRUE in the model
+  time for checking formula 4 = 0.001
+  Formula number 5: (AG (! (! distributor_justified_trust))), is FALSE in the model
+  time for checking formula 5 = 0.001
+  Formula number 6: (EF (! distributor_justified_trust)), is TRUE in the model
+  time for checking formula 6 = 0
+  Formula number 7: (AG (! (! manufacturer_justified_trust))), is FALSE in the model
+  time for checking formula 7 = 0.003
+  Formula number 8: (EF (! manufacturer_justified_trust)), is TRUE in the model
+  time for checking formula 8 = 0
+  Formula number 9: (AG (! retailer_intent_honest)), is FALSE in the model
+  time for checking formula 9 = 0.001
+  Formula number 10: (EF retailer_intent_honest), is TRUE in the model
+  time for checking formula 10 = 0.001
+  Formula number 11: (AG (! distributor_intent_honest)), is FALSE in the model
+  time for checking formula 11 = 0.002
+  Formula number 12: (EF distributor_intent_honest), is TRUE in the model
+  time for checking formula 12 = 0
+  Formula number 13: (AG (! retailer_behaviour_communicating)), is FALSE in the model
+  time for checking formula 13 = 0.001
+  Formula number 14: (EF retailer_behaviour_communicating), is TRUE in the model
+  time for checking formula 14 = 0
+  Formula number 15: (AG (! distributor_behaviour_communicating)), is FALSE in the model
+  time for checking formula 15 = 0.002
+  Formula number 16: (EF distributor_behaviour_communicating), is TRUE in the model
+  time for checking formula 16 = 0.001
+done, 16 formulae successfully read and checked
+time for model checking = 0.018
+execution time = 0.285
+number of reachable states = 23810
+BDD memory in use = 13278256
+**** CUDD modifiable parameters ****
+Hard limit for cache size: 699050
+Cache hit threshold for resizing: 30%
+Garbage collection enabled: yes
+Limit for fast unique table growth: 419430
+Maximum number of variables sifted per reordering: 1000
+Maximum number of variable swaps per reordering: 2000000
+Maximum growth while sifting a variable: 1.2
+Dynamic reordering of BDDs enabled: no
+Default BDD reordering method: 14
+Dynamic reordering of ZDDs enabled: no
+Default ZDD reordering method: 4
+Realignment of ZDDs to BDDs enabled: no
+Realignment of BDDs to ZDDs enabled: no
+Dead nodes counted in triggering reordering: no
+Group checking criterion: 7
+Recombination threshold: 0
+Symmetry violation threshold: 0
+Arc violation threshold: 0
+GA population size: 0
+Number of crossovers for GA: 0
+Next reordering threshold: 18584
+**** CUDD non-modifiable parameters ****
+Memory in use: 13278256
+Peak number of nodes: 122640
+Peak number of live nodes: 23716
+Number of BDD variables: 120
+Number of ZDD variables: 0
+Number of cache entries: 262144
+Number of cache look-ups: 396839
+Number of cache hits: 198416
+Number of cache insertions: 199339
+Number of cache collisions: 24822
+Number of cache deletions: 90539
+Cache used slots = 52.51% (expected 32.54%)
+Soft limit for cache size: 212992
+Number of buckets in unique table: 53248
+Used buckets in unique table: 82.56% (expected 82.34%)
+Number of BDD and ADD nodes: 122496
+Number of ZDD nodes: 0
+Number of dead BDD and ADD nodes: 107321
+Number of dead ZDD nodes: 0
+Total number of nodes allocated: 225152
+Total number of nodes reclaimed: 541678
+Garbage collections so far: 10
+Time for garbage collection: 0.00 sec
+Reorderings so far: 10
+Time for reordering: 0.00 sec

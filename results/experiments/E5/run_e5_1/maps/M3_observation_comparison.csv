@@ -1,0 +1,14 @@
+Agent,Field,Core state,Core value,E5 state,E5 value,Distributor observes
+Environment,phase,25,deliver,19,deliver,Yes
+Environment,retailer_signal,25,no_report,19,no_report,Yes
+Environment,retailer_order,25,none,19,none,Yes
+Environment,pending_to_retailer,25,none,19,none,Yes
+Environment,pending_to_distributor,25,none,19,none,Yes
+Distributor,actual_inventory,25,inv3,19,inv3,Yes
+Distributor,last_actual_inventory,25,inv3,19,inv3,Yes
+Distributor,reported_inventory,25,no_report,19,no_report,Yes
+Distributor,received_report,25,no_report,19,no_report,Yes
+Distributor,communication_mode,25,withholding,19,withholding,Yes
+Distributor,intention,25,deceptive,19,deceptive,Yes
+Retailer,last_actual_inventory,25,inv3,19,inv3,No
+Retailer,intention,25,honest,19,deceptive,No

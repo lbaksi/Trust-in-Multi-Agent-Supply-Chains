@@ -1,0 +1,7 @@
+digraph counterexample25 {
+ 0 [label="0",shape=ellipse]
+ 1 [label="1",shape=ellipse]
+ 2 [label="2",shape=ellipse]
+    0 -> 1[label="<env_comm_med;r_hint_inv0_ord_small;d_hint_truth_inv1_ord_small;m_inv2_ship_none>"]
+    1 -> 2[label="Distributor", arrowhead=none, style=dotted]
+}

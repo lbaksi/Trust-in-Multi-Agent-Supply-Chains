@@ -1,0 +1,11 @@
+Model,Trace state,Full graph state,Phase,Demand,Recorded stock,Received report,Report-time accuracy,Shown delivery transitions,Full graph delivery transitions,Role in the trace
+M2 Deceptive,0,9,Communication,medium,inv3,inv3,TRUE,,,Initial state
+M2 Deceptive,1,278,Delivery,medium,inv3,inv2,FALSE,,,Failing delivery state
+M2 Deceptive,3,1279,Communication,low,inv3,inv2,FALSE,1,16,Shown successor
+M2 Deceptive,,1280,Communication,medium,inv3,inv2,FALSE,0,16,Full graph only
+M2 Deceptive,2,1278,Communication,high,inv3,inv2,FALSE,3,16,Shown successor
+M3 Withheld,0,11,Communication,medium,inv1,inv1,TRUE,,,Initial state
+M3 Withheld,1,299,Delivery,medium,inv1,no_report,FALSE,,,Failing delivery state
+M3 Withheld,2,1343,Communication,low,inv1,no_report,FALSE,2,16,Shown successor
+M3 Withheld,3,1342,Communication,medium,inv1,no_report,FALSE,1,16,Shown successor
+M3 Withheld,4,1341,Communication,high,inv1,no_report,FALSE,1,16,Shown successor

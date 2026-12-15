@@ -1,0 +1,13 @@
+Policy,Goals enabled,Initial goal,Initial state,Attempt,Report at step 1,Distributor order at step 3,Retailer stock at step 6,Distributor stock at step 6,Manufacturer stock at step 6,Retailer shortage at step 6,Dispatch to Distributor at step 4
+order_based,both,induce_larger_order,0,FALSE,inv2,small,inv0,inv1,inv2,low,small
+order_based,both,induce_larger_order,0,TRUE,inv1,small,inv0,inv1,inv2,low,small
+order_based,both,inform_accurately,1,FALSE,inv2,small,inv0,inv1,inv2,low,small
+order_based,induce_larger_order,induce_larger_order,0,FALSE,inv2,small,inv0,inv1,inv2,low,small
+order_based,induce_larger_order,induce_larger_order,0,TRUE,inv1,small,inv0,inv1,inv2,low,small
+order_based,inform_accurately,inform_accurately,0,FALSE,inv2,small,inv0,inv1,inv2,low,small
+signal_based,both,induce_larger_order,0,FALSE,inv2,small,inv0,inv1,inv2,low,small
+signal_based,both,induce_larger_order,0,TRUE,inv1,large,inv0,inv2,inv1,low,large
+signal_based,both,inform_accurately,1,FALSE,inv2,small,inv0,inv1,inv2,low,small
+signal_based,induce_larger_order,induce_larger_order,0,FALSE,inv2,small,inv0,inv1,inv2,low,small
+signal_based,induce_larger_order,induce_larger_order,0,TRUE,inv1,large,inv0,inv2,inv1,low,large
+signal_based,inform_accurately,inform_accurately,0,FALSE,inv2,small,inv0,inv1,inv2,low,small

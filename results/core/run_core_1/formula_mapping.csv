@@ -1,0 +1,76 @@
+model,condition,core_id,mcmas_position,original_full_id,formula,verdict
+M1,Truthful,C01,1,F18,(AG distributor_justified_trust),TRUE
+M1,Truthful,C02,2,F19,(AG manufacturer_justified_trust),TRUE
+M1,Truthful,C03,3,F20,(AG distributor_trust_current),FALSE
+M1,Truthful,C04,4,F21,(AG manufacturer_trust_current),FALSE
+M1,Truthful,C05,5,F26,"(AG (distributor_trust_current -> K(Distributor, distributor_trust_current)))",FALSE
+M1,Truthful,C06,6,F32,"(AG (manufacturer_trust_current -> K(Manufacturer, manufacturer_trust_current)))",FALSE
+M1,Truthful,C07,7,F22,(<retailer_g>X distributor_justified_trust),TRUE
+M1,Truthful,C08,8,F28,(<distributor_g>X manufacturer_justified_trust),TRUE
+M1,Truthful,C09,9,F39,(AG (<retailer_g>X distributor_justified_trust)),TRUE
+M1,Truthful,C10,10,F40,(AG (<distributor_g>X manufacturer_justified_trust)),TRUE
+M1,Truthful,C11,11,F49,"K(Distributor, (<retailer_g>X distributor_justified_trust))",TRUE
+M1,Truthful,C12,12,F50,"K(Manufacturer, (<distributor_g>X manufacturer_justified_trust))",TRUE
+M1,Truthful,C13,13,F41,(EF (! distributor_justified_trust)),FALSE
+M1,Truthful,C14,14,F42,(EF (! manufacturer_justified_trust)),FALSE
+M1,Truthful,C15,15,F47,"(AG ((! distributor_justified_trust) -> K(Distributor, (! distributor_justified_trust))))",TRUE
+M1,Truthful,C16,16,F48,"(AG ((! manufacturer_justified_trust) -> K(Manufacturer, (! manufacturer_justified_trust))))",TRUE
+M1,Truthful,C17,17,F43,(AG ((! distributor_justified_trust) -> (AF distributor_justified_trust))),TRUE
+M1,Truthful,C18,18,F44,(AG ((! manufacturer_justified_trust) -> (AF manufacturer_justified_trust))),TRUE
+M1,Truthful,C19,19,F45,(AG ((! distributor_justified_trust) -> (<retailer_g>F distributor_justified_trust))),TRUE
+M1,Truthful,C20,20,F46,(AG ((! manufacturer_justified_trust) -> (<distributor_g>F manufacturer_justified_trust))),TRUE
+M1,Truthful,C21,21,F7,(EF distributor_empty_state),FALSE
+M2,Deceptive,C01,1,F18,(AG distributor_justified_trust),FALSE
+M2,Deceptive,C02,2,F19,(AG manufacturer_justified_trust),FALSE
+M2,Deceptive,C03,3,F20,(AG distributor_trust_current),FALSE
+M2,Deceptive,C04,4,F21,(AG manufacturer_trust_current),FALSE
+M2,Deceptive,C05,5,F26,"(AG (distributor_trust_current -> K(Distributor, distributor_trust_current)))",FALSE
+M2,Deceptive,C06,6,F32,"(AG (manufacturer_trust_current -> K(Manufacturer, manufacturer_trust_current)))",FALSE
+M2,Deceptive,C07,7,F22,(<retailer_g>X distributor_justified_trust),TRUE
+M2,Deceptive,C08,8,F28,(<distributor_g>X manufacturer_justified_trust),TRUE
+M2,Deceptive,C09,9,F110,(AG (<retailer_g>X distributor_justified_trust)),FALSE
+M2,Deceptive,C10,10,F111,(AG (<distributor_g>X manufacturer_justified_trust)),FALSE
+M2,Deceptive,C11,11,F120,"K(Distributor, (<retailer_g>X distributor_justified_trust))",TRUE
+M2,Deceptive,C12,12,F121,"K(Manufacturer, (<distributor_g>X manufacturer_justified_trust))",TRUE
+M2,Deceptive,C13,13,F112,(EF (! distributor_justified_trust)),TRUE
+M2,Deceptive,C14,14,F113,(EF (! manufacturer_justified_trust)),TRUE
+M2,Deceptive,C15,15,F118,"(AG ((! distributor_justified_trust) -> K(Distributor, (! distributor_justified_trust))))",FALSE
+M2,Deceptive,C16,16,F119,"(AG ((! manufacturer_justified_trust) -> K(Manufacturer, (! manufacturer_justified_trust))))",FALSE
+M2,Deceptive,C17,17,F114,(AG ((! distributor_justified_trust) -> (AF distributor_justified_trust))),FALSE
+M2,Deceptive,C18,18,F115,(AG ((! manufacturer_justified_trust) -> (AF manufacturer_justified_trust))),FALSE
+M2,Deceptive,C19,19,F116,(AG ((! distributor_justified_trust) -> (<retailer_g>F distributor_justified_trust))),TRUE
+M2,Deceptive,C20,20,F117,(AG ((! manufacturer_justified_trust) -> (<distributor_g>F manufacturer_justified_trust))),TRUE
+M2,Deceptive,C21,21,F7,(EF distributor_empty_state),FALSE
+M2,Deceptive,I01,22,F82,(AG (retailer_intent_honest -> distributor_justified_trust)),FALSE
+M2,Deceptive,I02,23,F93,(AG (distributor_intent_honest -> manufacturer_justified_trust)),FALSE
+M2,Deceptive,I03,24,F83,(AG (retailer_behaviour_truthful -> distributor_justified_trust)),TRUE
+M2,Deceptive,I04,25,F94,(AG (distributor_behaviour_truthful -> manufacturer_justified_trust)),TRUE
+M2,Deceptive,I05,26,F86,"(AG (retailer_intent_honest -> K(Distributor, retailer_intent_honest)))",FALSE
+M2,Deceptive,I06,27,F97,"(AG (distributor_intent_honest -> K(Manufacturer, distributor_intent_honest)))",FALSE
+M3,Withheld,C01,1,F18,(AG distributor_justified_trust),FALSE
+M3,Withheld,C02,2,F19,(AG manufacturer_justified_trust),FALSE
+M3,Withheld,C03,3,F20,(AG distributor_trust_current),FALSE
+M3,Withheld,C04,4,F21,(AG manufacturer_trust_current),FALSE
+M3,Withheld,C05,5,F26,"(AG (distributor_trust_current -> K(Distributor, distributor_trust_current)))",FALSE
+M3,Withheld,C06,6,F32,"(AG (manufacturer_trust_current -> K(Manufacturer, manufacturer_trust_current)))",FALSE
+M3,Withheld,C07,7,F22,(<retailer_g>X distributor_justified_trust),TRUE
+M3,Withheld,C08,8,F28,(<distributor_g>X manufacturer_justified_trust),TRUE
+M3,Withheld,C09,9,F110,(AG (<retailer_g>X distributor_justified_trust)),FALSE
+M3,Withheld,C10,10,F111,(AG (<distributor_g>X manufacturer_justified_trust)),FALSE
+M3,Withheld,C11,11,F120,"K(Distributor, (<retailer_g>X distributor_justified_trust))",TRUE
+M3,Withheld,C12,12,F121,"K(Manufacturer, (<distributor_g>X manufacturer_justified_trust))",TRUE
+M3,Withheld,C13,13,F112,(EF (! distributor_justified_trust)),TRUE
+M3,Withheld,C14,14,F113,(EF (! manufacturer_justified_trust)),TRUE
+M3,Withheld,C15,15,F118,"(AG ((! distributor_justified_trust) -> K(Distributor, (! distributor_justified_trust))))",TRUE
+M3,Withheld,C16,16,F119,"(AG ((! manufacturer_justified_trust) -> K(Manufacturer, (! manufacturer_justified_trust))))",TRUE
+M3,Withheld,C17,17,F114,(AG ((! distributor_justified_trust) -> (AF distributor_justified_trust))),FALSE
+M3,Withheld,C18,18,F115,(AG ((! manufacturer_justified_trust) -> (AF manufacturer_justified_trust))),FALSE
+M3,Withheld,C19,19,F116,(AG ((! distributor_justified_trust) -> (<retailer_g>F distributor_justified_trust))),TRUE
+M3,Withheld,C20,20,F117,(AG ((! manufacturer_justified_trust) -> (<distributor_g>F manufacturer_justified_trust))),TRUE
+M3,Withheld,C21,21,F7,(EF distributor_empty_state),FALSE
+M3,Withheld,I01,22,F82,(AG (retailer_intent_honest -> distributor_justified_trust)),FALSE
+M3,Withheld,I02,23,F93,(AG (distributor_intent_honest -> manufacturer_justified_trust)),FALSE
+M3,Withheld,I03,24,F83,(AG (retailer_behaviour_communicating -> distributor_justified_trust)),TRUE
+M3,Withheld,I04,25,F94,(AG (distributor_behaviour_communicating -> manufacturer_justified_trust)),TRUE
+M3,Withheld,I05,26,F86,"(AG (retailer_intent_honest -> K(Distributor, retailer_intent_honest)))",FALSE
+M3,Withheld,I06,27,F97,"(AG (distributor_intent_honest -> K(Manufacturer, distributor_intent_honest)))",FALSE

@@ -1,0 +1,4 @@
+From trace state,To trace state,Kind,Label
+0,1,Joint action,<env_comm_med_ord_none;r_hint_inv3;d_hint_truth_inv3_ord_none;m_inv3_ship_none>
+1,2,Joint action,<env_del_med_low;r_hint_inv0;d_hint_truth_inv3_ord_none;m_inv3_ship_none>
+2,3,Joint action,<env_comm_low_ord_large;r_hint_inv3;d_hint_truth_inv3_ord_none;m_inv3_ship_none>

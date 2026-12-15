@@ -1,0 +1,9 @@
+Model,Formula pair,Full graph source,Choice,Sender action,Joint actions counted,Distinct destinations,Accuracy at destination
+M2 Deceptive,C17 / C19,7712,Loop example,r_hint_inv0_ord_small,1,1,FALSE
+M2 Deceptive,C17 / C19,7712,Truthful choice fixed,r_hint_inv1_ord_small,8,8,TRUE
+M2 Deceptive,C18 / C20,9859,Loop example,d_hint_under_inv1_ord_small,1,1,FALSE
+M2 Deceptive,C18 / C20,9859,Truthful choice fixed,d_hint_truth_inv1_ord_small,8,8,TRUE
+M3 Withheld,C17 / C19,11486,Loop example,r_hint_wth_ord_large,1,1,FALSE
+M3 Withheld,C17 / C19,11486,Truthful choice fixed,r_hint_inv0_ord_large,4,4,TRUE
+M3 Withheld,C18 / C20,11490,Loop example,d_dint_wth_inv1_ord_large,1,1,FALSE
+M3 Withheld,C18 / C20,11490,Truthful choice fixed,d_dint_inv1_ord_large,4,4,TRUE

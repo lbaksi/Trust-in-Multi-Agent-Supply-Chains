@@ -1,0 +1,5 @@
+From trace,To trace,From full graph,To full graph,Environment action,Retailer action,Distributor action,Manufacturer action
+0,1,16,454,env_comm_med,r_dint_inv2_ord_none,d_dint_wth_inv1_ord_small,m_inv2_ship_none
+0,2,16,437,env_comm_med,r_dint_inv2_ord_none,d_dint_inv1_ord_small,m_inv2_ship_none
+0,3,16,453,env_comm_med,r_dint_inv2_ord_none,d_hint_wth_inv1_ord_small,m_inv2_ship_none
+0,4,16,461,env_comm_med,r_dint_inv2_ord_none,d_hint_inv1_ord_small,m_inv2_ship_none

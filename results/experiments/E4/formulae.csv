@@ -1,0 +1,13 @@
+Property,E4 formula number,Purpose,ISPL
+G01,1,Initial state is a reporting state,goal_reporting_step
+G02,2,The Distributor observes the declaration,"AG((retailer_declares_accuracy -> K(Distributor, retailer_declares_accuracy)) and (!retailer_declares_accuracy -> K(Distributor, !retailer_declares_accuracy)))"
+G03,3,The Distributor knows the Retailer can ensure accuracy at communication,"AG(goal_reporting_step -> K(Distributor, <retailer_g>X(distributor_justified_trust)))"
+G04,4,At the start the Distributor knows the actual goal when it is accuracy,"(retailer_aims_accuracy -> K(Distributor, retailer_aims_accuracy))"
+G05,5,Bounded actual trust holds at every initial state,"K(Distributor, retailer_aims_accuracy and <retailer_g>X(distributor_justified_trust))"
+G06,6,A reporting state with bounded actual trust is reachable,"EF(goal_reporting_step and K(Distributor, retailer_aims_accuracy and <retailer_g>X(distributor_justified_trust)))"
+G07,7,Every permitted next report at communication is accurate,AG(goal_reporting_step -> AX(distributor_justified_trust))
+G08,8,Bounded actual trust and an inaccurate next report can coexist,"EF(goal_reporting_step and K(Distributor, retailer_aims_accuracy and <retailer_g>X(distributor_justified_trust)) and EX(!distributor_justified_trust))"
+G09,9,The actual goal is uncertain when accuracy is declared and intended,"AG((goal_reporting_step and retailer_declares_accuracy and retailer_aims_accuracy) -> !K(Distributor, retailer_aims_accuracy))"
+G10,10,An accuracy declaration always matches the actual goal,AG(retailer_declares_accuracy -> retailer_aims_accuracy)
+G11,11,Every permitted next report from a start is accurate,AX(distributor_justified_trust)
+G12,12,Bounded actual trust implies initial next report accuracy,"(K(Distributor, retailer_aims_accuracy and <retailer_g>X(distributor_justified_trust)) -> AX(distributor_justified_trust))"

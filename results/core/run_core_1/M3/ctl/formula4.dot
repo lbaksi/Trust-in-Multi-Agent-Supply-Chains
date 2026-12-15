@@ -1,0 +1,5 @@
+digraph counterexample3 {
+ 0 [label="0",shape=ellipse]
+ 1 [label="1",shape=ellipse]
+    0 -> 1[label="<env_comm_med;r_dint_wth_ord_small;d_hint_wth_inv3_ord_none;m_inv3_ship_none>"]
+}

@@ -1,0 +1,11 @@
+digraph witness6 {
+ 0 [label="0",shape=ellipse]
+ 1 [label="1",shape=ellipse]
+ 2 [label="2",shape=ellipse]
+ 3 [label="3",shape=ellipse]
+ 4 [label="4",shape=ellipse]
+    0 -> 1[label="<env_comm_med;r_hint_inv1_ord_large;d_hint_truth_inv1_ord_small;m_inv3_ship_none>"]
+    0 -> 2[label="<env_comm_med;r_hint_inv1_ord_large;d_dint_truth_inv1_ord_small;m_inv3_ship_none>"]
+    0 -> 3[label="<env_comm_med;r_hint_inv1_ord_large;d_dint_under_inv1_ord_small;m_inv3_ship_none>"]
+    0 -> 4[label="<env_comm_med;r_hint_inv1_ord_large;d_hint_under_inv1_ord_small;m_inv3_ship_none>"]
+}

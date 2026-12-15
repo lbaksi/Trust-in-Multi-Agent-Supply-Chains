@@ -1,116 +1,78 @@
 # Trust in Multi-Agent Supply Chains
 
-Formal verification of trust properties in a three-tier supply chain using ISPL and MCMAS.
+This MSc project uses ISPL and MCMAS to verify reporting properties in a three-tier supply chain. The Retailer and Distributor report stock upstream. Shipments travel downstream. The core models compare truthful reporting, underreporting and withholding using the same physical supply-chain rules. The properties distinguish accuracy when a report was sent, accuracy against current stock, what the receiver knows and what the sender can ensure.
 
-## Overview
+## Download the project
 
-This repository contains the ISPL models developed for a master's thesis examining how communication behaviour — truthful, deceptive, and withheld — affects trust in a multi-agent supply chain. The supply chain has three agents (Retailer, Distributor, Manufacturer) that exchange inventory reports upstream and goods downstream. Trust is formally verified using temporal, epistemic, and strategic (ATLK) logic via the [MCMAS](https://vas.doc.ic.ac.uk/software/mcmas/) model checker.
-
-The models address three research questions:
-
-1. How can actual trust, understood in terms of ability, knowledge, and intention, be formalised in a tiered supply-chain multi-agent system?
-2. Under what conditions can one supply-chain agent justifiably trust another when communicated information may be truthful, withheld, or deceptive?
-3. How does including intention in the model affect both the meaning and the tractability of trust verification in the supply-chain setting?
-
-Trust is formalised in two ways, following the ability–knowledge–intention framework from Akintunde et al. (2024):
-
-- **Report-time trust (justified trust):** the received report matches the sender's actual inventory at the moment of reporting. This captures whether the communication was accurate when sent.
-- **Current-accuracy trust:** the received report matches the sender's current inventory at the time of observation. This captures whether the information is still accurate after time has passed — and is expected to fail even under truthful communication, because inventory changes between reports (information lag).
-
-## Models
-
-All models are in the `models/` directory. Each is a self-contained ISPL file that can be run independently with MCMAS.
-
-| Model | Description |
-|-------|-------------|
-| `Truthful_trust_model.ispl` | **Baseline.** All agents report truthfully. No deception or withholding actions exist. This is the control against which the other models are compared. 38 formulae. |
-| `Deceptive_trust_model.ispl` | **Deceptive (epistemic).** Both the retailer and distributor can independently choose to under-report inventory by one band at each communication step. Each agent also has a free intention variable (honest/deceptive) independent of its actual reporting behaviour. The lie changes the information channel but not physical goods flow. 109 formulae. |
-| `Withheld_trust_model.ispl` | **Withheld (epistemic).** Both agents can choose to withhold their report entirely (sending `no_report` instead of an inventory band). The receiver always knows when a report is withheld — unlike deception, withholding is syntactically detectable. 109 formulae. |
-| `Deceptive_trust_operational_model.ispl` | **Deceptive (operational).** Same as the epistemic deceptive model, but the distributor's ordering logic can also act on the received (potentially false) signal. The lie now moves physical goods, not just information. 109 formulae. |
-| `Withheld_trust_operational_model.ispl` | **Withheld (operational).** Same as the epistemic withheld model, but the distributor can order based on the received signal. When the retailer withholds (`no_report`), the distributor falls back to nondeterministic ordering. 109 formulae. |
-
-### Model structure
-
-Each model uses a two-phase cycle:
-- **Comm phase:** agents report their inventory and place orders.
-- **Deliver phase:** goods ship downstream, inventory updates, demand transitions nondeterministically.
-
-Inventory is abstracted into four bands (`inv0`–`inv3`). Demand consumes 1/2/3 units for low/medium/high. Orders and shipments are `none`/`small`/`large`. All inventory dynamics follow convention A (pooled): `new_inv = clamp(current + delivery − outflow, 0, 3)`.
-
-### Key concepts
-
-- **Report-time trust (justified trust):** the received report matches the sender's actual inventory at the moment of reporting. This is the primary trust measure — it captures whether the sender was honest when they communicated.
-- **Current-accuracy trust:** the received report matches the sender's *current* inventory. This is expected to fail even under truthful communication, because inventory changes between report cycles (information lag). The separation between these two trust notions is central to the thesis — it distinguishes trust failures caused by deception from those caused by the passage of time.
-- **Intention vs behaviour:** in the deceptive and withheld models, each agent's intention (honest/deceptive) is independent of its actual communication behaviour. An honest-intending agent can lie; a deceptive-intending agent can tell the truth. This decoupling is the mechanism that tests whether trust tracks intention or behaviour.
-
-## Running the models
-
-### Clone the repository
+Sign in to GitHub with an account that has access to this repository.
 
 ```bash
 git clone https://github.com/lbaksi/Trust-in-Multi-Agent-Supply-Chains.git
 cd Trust-in-Multi-Agent-Supply-Chains
 ```
 
-### Requirements
+The paths below are relative to the cloned repository. Run the commands from that folder.
 
-- **MCMAS v1.3.0** — available from [https://vas.doc.ic.ac.uk/software/mcmas/](https://vas.doc.ic.ac.uk/software/mcmas/)
-- macOS or Linux (MCMAS is a compiled binary)
-- No other dependencies — each `.ispl` file is self-contained
+## Run the core models
 
-### Command
-
-From the cloned repository directory, run MCMAS with the path to the model file:
+Install [MCMAS 1.3.0](https://sail.doc.ic.ac.uk/software/mcmas/) and set `MCMAS` to the executable on your computer.
 
 ```bash
-/path/to/mcmas -v 2 -u -k "models/Truthful_trust_model.ispl"
+MCMAS="/absolute/path/to/mcmas"
+
+"$MCMAS" -v 2 -u -k models/M1_Truthful_core.ispl
+"$MCMAS" -v 2 -u -k models/M2_Deceptive_core.ispl
+"$MCMAS" -v 2 -u -k models/M3_Withheld_core.ispl
 ```
 
-Replace `/path/to/mcmas` with the actual location of the MCMAS binary on your system. For example, if you downloaded MCMAS to your Downloads folder on macOS:
+`-v 2` sets the verbosity, `-u` prints BDD statistics and `-k` checks for deadlock. Use the same options when comparing the models.
+
+| Model | Reporting condition | Properties | Reachable states |
+| --- | --- | ---: | ---: |
+| M1 | Truthful | 21 | 1,505 |
+| M2 | Deceptive | 27 | 16,818 |
+| M3 | Withheld | 27 | 23,810 |
+
+Appendix D of the report gives the commands for generating the CTL traces, ATL witnesses and counterexamples, vacuity probe results and complete exports. The [formula register](results/core/run_core_1/formula_mapping.csv) links the core property IDs to the numbered MCMAS verdicts.
+
+## Reuse the saved MCMAS output
+
+The repository includes the logs, formula traces and evidence tables. The complete state and transition exports are in `results/graph-exports.zip`. Extract it from the repository root to restore each `model.dot` and `model.info` alongside its run log.
 
 ```bash
-~/Downloads/mcmas-1.3.0/mcmas -v 2 -u -k "models/Truthful_trust_model.ispl"
+unzip -n results/graph-exports.zip
 ```
 
-Replace the model filename with any of the five models:
+The Python scripts use Python 3.10 or later. Excel output uses the bundled `openpyxl` and `et_xmlfile` packages. SVG output also needs [Graphviz](https://graphviz.org/download/) with `dot` available on your path.
 
-- `models/Truthful_trust_model.ispl`
-- `models/Deceptive_trust_model.ispl`
-- `models/Withheld_trust_model.ispl`
-- `models/Deceptive_trust_operational_model.ispl`
-- `models/Withheld_trust_operational_model.ispl`
+For example, reproduce the M2 C09 map and evidence tables from the saved run.
 
-Flags:
-- `-v 2` — verbosity level 2 (prints each formula verdict)
-- `-u` — print BDD statistics
-- `-k` — enable epistemic model checking (required for `K` operator formulae)
+```bash
+python3 -B scripts/counterexample.py \
+  --run results/core/run_core_1 --model M2 --formula C09 \
+  --out results/core/rebuilt_maps/M2_C09
+```
 
-Keep flags identical across models for like-for-like comparison.
+This command rebuilds all six core evidence workbooks.
 
-### Expected output
+```bash
+python3 -B scripts/build_core_workbooks.py \
+  results/core/run_core_1 results/core/rebuilt_tables
+```
 
-MCMAS will parse the model, build the state space, and check each formula. The output reports whether each formula is `TRUE` or `FALSE` in the model, followed by summary statistics (reachable states, BDD variables, depth).
+The [Python script guide](scripts/README.md) lists each script, its inputs and the shared files it uses.
 
-Typical run times are under 2 seconds for the truthful model and under 10 seconds for the larger deceptive/withheld models on a standard laptop.
+## Repository folders
 
-## Formulae overview
+| Folder | Contents |
+| --- | --- |
+| `models/` | Core ISPL models for M1, M2 and M3 |
+| `scripts/` | Python verification and evidence scripts, guide and notebook |
+| `results/core/run_core_1/` | Core logs, traces, vacuity probes, formula register, maps and tables |
+| `results/experiments/` | E1 to E6 models, logs and evidence |
+| `z_Full_Models/` | Full ISPL models retained for reference |
 
-The truthful baseline checks 38 properties across reachability, truthfulness, signal propagation, report-time trust, current-accuracy trust, strategic ability (ATL), epistemic knowledge, and shortage dynamics.
+## Reuse
 
-The deceptive and withheld models extend to 109 formulae, adding blocks for:
-- Per-step choice (can agents switch modes?)
-- Cross-link interaction (does a lie on one link break trust on the other?)
-- Deep epistemic analysis (lie cascade, joint honesty, joint deception)
-- Intention-commitment (does honest intention guarantee trust?)
-- Cross-link intention (does joint honest intention guarantee joint trust?)
-
-Formula numbers are consistent across models — F1–F38 in every model correspond to the same properties, allowing direct verdict comparison.
-
-## References
-
-For the full reference list, see the Analysis Report in `results/Analysis_Report.pdf`.
-
-## Licence
-
-This work is part of an MSc thesis. Please contact the author before reusing or redistributing the models.
+The project models and analysis are part of an MSc thesis. Contact the author before reusing or redistributing them. The bundled Python libraries include their own licences.
 

@@ -1,0 +1,9 @@
+Variant,Step,Graph state,Physical stock,Retailer reading,Received report,Stock at transmission
+current_mixed,0,0,inv3,inv3,inv3,inv3
+current_mixed,1,25,inv3,inv3,inv3,inv3
+current_mixed,2,310,inv1,inv1,inv3,inv3
+current_mixed,3,1116,inv1,inv1,inv1,inv1
+lagged_mixed,0,0,inv3,inv3,inv3,inv3
+lagged_mixed,1,25,inv3,inv3,inv3,inv3
+lagged_mixed,2,309,inv1,inv3,inv3,inv3
+lagged_mixed,3,1108,inv1,inv3,inv3,inv1

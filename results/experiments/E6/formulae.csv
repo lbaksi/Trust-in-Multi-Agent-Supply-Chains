@@ -1,0 +1,10 @@
+Property,Formula number,Purpose,ISPL
+E6-01,1,The reading matches physical stock at communication,AG(reporting_step -> reading_matches_stock)
+E6-02,2,The Retailer knows its exact physical stock at communication,"AG(reporting_step -> (K(Retailer, stock_inv0) or K(Retailer, stock_inv1) or K(Retailer, stock_inv2) or K(Retailer, stock_inv3)))"
+E6-03,3,An honest Retailer sends a report that follows its reading,AG((post_report and retailer_honest) -> report_follows_reading)
+E6-04,4,Honest reporting mistakes are unreachable,AG(!honest_reporting_error)
+E6-05,5,Reports that follow the reading are physically accurate,AG((post_report and report_follows_reading) -> report_time_accurate)
+E6-06,6,Both senders always have honest intention,AG(retailer_honest and distributor_honest)
+E6-07,7,Deliberate inaccurate underreports are unreachable,AG(!deliberate_inaccurate_underreport)
+E6-08,8,After every honest mistake the Distributor can rule out a deliberate inaccurate underreport,"AG(honest_reporting_error -> K(Distributor, !deliberate_inaccurate_underreport))"
+E6-09,9,After every honest mistake the Distributor considers a deliberate inaccurate underreport possible,"AG(honest_reporting_error -> !K(Distributor, !deliberate_inaccurate_underreport))"

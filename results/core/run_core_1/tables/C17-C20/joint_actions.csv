@@ -1,0 +1,33 @@
+Model,Formula pair,Role,From full graph,To full graph,Original joint action
+M2 Deceptive,C17 / C19,Cycle edge,7676,7712,<env_del_low_low;r_hint_inv0_ord_small;d_dint_under_inv1_ord_large;m_inv1_ship_small>
+M2 Deceptive,C17 / C19,Cycle edge,7712,7676,<env_comm_low;r_hint_inv0_ord_small;d_dint_truth_inv1_ord_large;m_inv1_ship_small>
+M2 Deceptive,C17 / C19,Truthful choice fixed,7712,7678,<env_comm_low;r_hint_inv1_ord_small;d_hint_under_inv1_ord_large;m_inv1_ship_small>
+M2 Deceptive,C17 / C19,Truthful choice fixed,7712,7679,<env_comm_low;r_hint_inv1_ord_small;d_hint_truth_inv1_ord_large;m_inv1_ship_small>
+M2 Deceptive,C17 / C19,Truthful choice fixed,7712,7677,<env_comm_low;r_hint_inv1_ord_small;d_dint_truth_inv1_ord_large;m_inv1_ship_small>
+M2 Deceptive,C17 / C19,Truthful choice fixed,7712,8293,<env_comm_low;r_hint_inv1_ord_small;d_dint_truth_inv1_ord_small;m_inv1_ship_small>
+M2 Deceptive,C17 / C19,Truthful choice fixed,7712,8270,<env_comm_low;r_hint_inv1_ord_small;d_dint_under_inv1_ord_small;m_inv1_ship_small>
+M2 Deceptive,C17 / C19,Truthful choice fixed,7712,8297,<env_comm_low;r_hint_inv1_ord_small;d_hint_truth_inv1_ord_small;m_inv1_ship_small>
+M2 Deceptive,C17 / C19,Truthful choice fixed,7712,8266,<env_comm_low;r_hint_inv1_ord_small;d_hint_under_inv1_ord_small;m_inv1_ship_small>
+M2 Deceptive,C17 / C19,Truthful choice fixed,7712,7673,<env_comm_low;r_hint_inv1_ord_small;d_dint_under_inv1_ord_large;m_inv1_ship_small>
+M2 Deceptive,C18 / C20,Cycle edge,8386,9859,<env_del_low_low;r_hint_inv1_ord_small;d_dint_truth_inv1_ord_small;m_inv1_ship_small>
+M2 Deceptive,C18 / C20,Cycle edge,9859,8386,<env_comm_low;r_dint_inv1_ord_small;d_hint_under_inv1_ord_small;m_inv1_ship_small>
+M2 Deceptive,C18 / C20,Truthful choice fixed,9859,8375,<env_comm_low;r_hint_inv2_ord_small;d_hint_truth_inv1_ord_small;m_inv1_ship_small>
+M2 Deceptive,C18 / C20,Truthful choice fixed,9859,8373,<env_comm_low;r_hint_inv1_ord_small;d_hint_truth_inv1_ord_small;m_inv1_ship_small>
+M2 Deceptive,C18 / C20,Truthful choice fixed,9859,8388,<env_comm_low;r_hint_inv2_ord_none;d_hint_truth_inv1_ord_small;m_inv1_ship_small>
+M2 Deceptive,C18 / C20,Truthful choice fixed,9859,8391,<env_comm_low;r_dint_inv1_ord_small;d_hint_truth_inv1_ord_small;m_inv1_ship_small>
+M2 Deceptive,C18 / C20,Truthful choice fixed,9859,8374,<env_comm_low;r_dint_inv1_ord_none;d_hint_truth_inv1_ord_small;m_inv1_ship_small>
+M2 Deceptive,C18 / C20,Truthful choice fixed,9859,8372,<env_comm_low;r_hint_inv1_ord_none;d_hint_truth_inv1_ord_small;m_inv1_ship_small>
+M2 Deceptive,C18 / C20,Truthful choice fixed,9859,8365,<env_comm_low;r_dint_inv2_ord_small;d_hint_truth_inv1_ord_small;m_inv1_ship_small>
+M2 Deceptive,C18 / C20,Truthful choice fixed,9859,8369,<env_comm_low;r_dint_inv2_ord_none;d_hint_truth_inv1_ord_small;m_inv1_ship_small>
+M3 Withheld,C17 / C19,Cycle edge,11936,11486,<env_del_low_low;r_dint_wth_ord_large;d_dint_inv1_ord_large;m_inv1_ship_small>
+M3 Withheld,C17 / C19,Cycle edge,11486,11936,<env_comm_low;r_hint_wth_ord_large;d_hint_wth_inv1_ord_large;m_inv1_ship_small>
+M3 Withheld,C17 / C19,Truthful choice fixed,11486,11929,<env_comm_low;r_hint_inv0_ord_large;d_dint_wth_inv1_ord_large;m_inv1_ship_small>
+M3 Withheld,C17 / C19,Truthful choice fixed,11486,11928,<env_comm_low;r_hint_inv0_ord_large;d_dint_inv1_ord_large;m_inv1_ship_small>
+M3 Withheld,C17 / C19,Truthful choice fixed,11486,11935,<env_comm_low;r_hint_inv0_ord_large;d_hint_inv1_ord_large;m_inv1_ship_small>
+M3 Withheld,C17 / C19,Truthful choice fixed,11486,11933,<env_comm_low;r_hint_inv0_ord_large;d_hint_wth_inv1_ord_large;m_inv1_ship_small>
+M3 Withheld,C18 / C20,Cycle edge,11984,11490,<env_del_med_med;r_hint_wth_ord_large;d_hint_wth_inv1_ord_large;m_inv1_ship_small>
+M3 Withheld,C18 / C20,Cycle edge,11490,11984,<env_comm_med;r_hint_inv0_ord_large;d_dint_wth_inv1_ord_large;m_inv1_ship_small>
+M3 Withheld,C18 / C20,Truthful choice fixed,11490,11974,<env_comm_med;r_hint_wth_ord_large;d_dint_inv1_ord_large;m_inv1_ship_small>
+M3 Withheld,C18 / C20,Truthful choice fixed,11490,11976,<env_comm_med;r_dint_inv0_ord_large;d_dint_inv1_ord_large;m_inv1_ship_small>
+M3 Withheld,C18 / C20,Truthful choice fixed,11490,11980,<env_comm_med;r_dint_wth_ord_large;d_dint_inv1_ord_large;m_inv1_ship_small>
+M3 Withheld,C18 / C20,Truthful choice fixed,11490,11985,<env_comm_med;r_hint_inv0_ord_large;d_dint_inv1_ord_large;m_inv1_ship_small>

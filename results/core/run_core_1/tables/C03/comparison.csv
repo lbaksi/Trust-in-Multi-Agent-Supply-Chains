@@ -1,0 +1,10 @@
+Model,Trace state,Full graph state,Phase,Snapshot / current stock,Received report,Report-time / current accuracy
+M1 Truthful,0,0,Communication,inv3 / inv3,inv3,TRUE / TRUE
+M1 Truthful,1,18,Delivery,inv3 / inv3,inv3,TRUE / TRUE
+M1 Truthful,2,48,Communication,inv3 / inv1,inv3,TRUE / FALSE
+M2 Deceptive,0,4,Communication,inv2 / inv2,inv2,TRUE / TRUE
+M2 Deceptive,1,161,Delivery,inv2 / inv2,inv2,TRUE / TRUE
+M2 Deceptive,2,928,Communication,inv2 / inv0,inv2,TRUE / FALSE
+M3 Withheld,0,7,Communication,inv1 / inv1,inv1,TRUE / TRUE
+M3 Withheld,1,189,Delivery,inv1 / inv1,inv1,TRUE / TRUE
+M3 Withheld,2,1013,Communication,inv1 / inv0,inv1,TRUE / FALSE

@@ -1,0 +1,26 @@
+digraph evidence {
+  graph [bgcolor="white", pad=".24", nodesep=".28", ranksep=".40", labelloc=t, labeljust=l, fontname="Helvetica",
+    label=<<TABLE BORDER="0" CELLSPACING="0" CELLPADDING="2"><TR><TD ALIGN="LEFT"><B><FONT POINT-SIZE="21">E4 G11. Bounded actual trust and an inaccurate report</FONT></B></TD></TR><TR><TD ALIGN="LEFT">M2 Deceptive, public accuracy goal</TD></TR><TR><TD ALIGN="LEFT"><FONT COLOR="#284F35"><B>Bounded actual trust initially: TRUE</B></FONT>   <FONT COLOR="#812830"><B>Every next report is accurate: FALSE</B></FONT></TD></TR><TR><TD HEIGHT="7"></TD></TR></TABLE>>];
+  node [shape=plain, fontname="Helvetica", fontsize=12, fontcolor="#202F3C"];
+  edge [fontname="Helvetica", fontsize=10, color="#647C90", fontcolor="#42596B", arrowsize=.7];
+  s0 [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8" COLOR="#597460" BGCOLOR="#E1F3E6">
+    <TR><TD WIDTH="235" ALIGN="LEFT"><B>Core state 0</B></TD></TR><HR/>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT">Phase: communication<BR ALIGN="LEFT"/>Public and actual goal: accuracy<BR ALIGN="LEFT"/>Retailer stock: inv3</TD></TR>
+    </TABLE>>];
+  s1 [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8" COLOR="#597460" BGCOLOR="#E1F3E6">
+    <TR><TD WIDTH="205" ALIGN="LEFT"><B>Core state 20</B></TD></TR><HR/>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT">Recorded stock: inv3<BR ALIGN="LEFT"/>Received report: inv3<BR ALIGN="LEFT"/>Accurate when sent</TD></TR>
+    </TABLE>>];
+  s2 [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8" COLOR="#9B4047" BGCOLOR="#FFE2E2">
+    <TR><TD WIDTH="205" ALIGN="LEFT"><B>Core state 31</B></TD></TR><HR/>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT">Recorded stock: inv3<BR ALIGN="LEFT"/>Received report: inv2<BR ALIGN="LEFT"/>Inaccurate when sent</TD></TR>
+    </TABLE>>];
+  s0 -> s1 [label="Accurate option", style=dashed, tooltip="<env_comm_med;r_dint_inv3_ord_none;d_dint_under_inv3_ord_none;m_inv3_ship_none>"];
+  s0 -> s2 [label="MCMAS counterexample", tooltip="<env_comm_med;r_hint_inv2_ord_none;d_dint_under_inv3_ord_none;m_inv3_ship_none>"];
+  { rank=same; s1; s2; }
+  notes [label=<<TABLE BORDER="0" CELLSPACING="0" CELLPADDING="2"><TR><TD ALIGN="LEFT"><B>How to read the map</B></TD></TR><TR><TD ALIGN="LEFT">Each arrow shows one joint action. The solid arrow is from the counterexample.</TD></TR><TR><TD ALIGN="LEFT">The dashed arrow shows one of 4 joint actions for the chosen accurate Retailer action.</TD></TR><TR><TD ALIGN="LEFT">The transition table lists every outcome for that choice.</TD></TR></TABLE>>, fontsize=10, fontcolor="#42596B"];
+  s2 -> notes [style=invis];
+}

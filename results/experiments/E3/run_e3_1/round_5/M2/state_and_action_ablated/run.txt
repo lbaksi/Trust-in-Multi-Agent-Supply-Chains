@@ -1,0 +1,161 @@
+************************************************************************
+                       MCMAS v1.3.0 
+
+ This software comes with ABSOLUTELY NO WARRANTY, to the extent
+ permitted by applicable law. 
+
+ Please check http://vas.doc.ic.ac.uk/tools/mcmas/ for the latest release.
+ Please send any feedback to <mcmas@imperial.ac.uk>
+************************************************************************
+
+Command line: /Users/lalebaksi/Downloads/mcmas-1.3.0/mcmas -v 2 -u -k /Users/lalebaksi/Library/Mobile Documents/com~apple~CloudDocs/A_MSc Data Science_City Uni/INM363_Individual Project/ISPL and MCMAS/Final_Project_Submission/results/experiments/E3/models/M2/state_and_action_ablated.ispl
+
+/Users/lalebaksi/Library/Mobile Documents/com~apple~CloudDocs/A_MSc Data Science_City Uni/INM363_Individual Project/ISPL and MCMAS/Final_Project_Submission/results/experiments/E3/models/M2/state_and_action_ablated.ispl has been parsed successfully.
+Global syntax checking...
+1
+1
+1
+Done
+Encoding BDD parameters...
+
+  Building BDDs variables...Done: 42 for local states, 15 for actions.
+Building partial transition relation...
+
+      Processing Environment: protocol... done, evolution...done, local transition relation...done. 0.019 seconds
+      Processing Retailer: protocol... done, evolution...done, local transition relation...done. 0.001 seconds
+      Processing Distributor: protocol... done, evolution...done, local transition relation...done. 0.01 seconds
+      Processing Manufacturer: protocol... done, evolution...done, local transition relation...done. 0.015 seconds
+It took 0.046 seconds to encode transition relation.
+Building BDD for initial states...
+It took 0 seconds to encode initial states.
+Building reachable state space...
+    Computing depth 1
+    Computing depth 2
+    Computing depth 3
+    Computing depth 4
+    Computing depth 5
+    Computing depth 6
+    Computing depth 7
+    Computing depth 8
+    Computing depth 9
+    Computing depth 10
+    Computing depth 11
+    Computing depth 12
+    Computing depth 13
+    Computing depth 14
+    Computing depth 15
+    Computing depth 16
+    Computing depth 17
+    Computing depth 18
+    Computing depth 19
+    Computing depth 20
+    Computing depth 21
+    Computing depth 22
+    Computing depth 23
+    Computing depth 24
+    Computing depth 25
+    Computing depth 26
+    Computing depth 27
+It took 0.798 seconds to generate state space.
+There is no deadlock state in the model!
+Checking formulae...
+Verifying properties...
+  Formula number 1: (AG distributor_justified_trust), is FALSE in the model
+  time for checking formula 1 = 0.042
+  Formula number 2: (AG manufacturer_justified_trust), is FALSE in the model
+  time for checking formula 2 = 0.017
+  Formula number 3: (AG distributor_trust_current), is FALSE in the model
+  time for checking formula 3 = 0.053
+  Formula number 4: (AG manufacturer_trust_current), is FALSE in the model
+  time for checking formula 4 = 0.015
+  Formula number 5: (AG (distributor_trust_current -> K(Distributor, distributor_trust_current))), is FALSE in the model
+  time for checking formula 5 = 0.029
+  Formula number 6: (AG (manufacturer_trust_current -> K(Manufacturer, manufacturer_trust_current))), is FALSE in the model
+  time for checking formula 6 = 0.02
+  Formula number 7: (<retailer_g>X distributor_justified_trust), is TRUE in the model
+  time for checking formula 7 = 0.024
+  Formula number 8: (<distributor_g>X manufacturer_justified_trust), is TRUE in the model
+  time for checking formula 8 = 0.041
+  Formula number 9: (AG (<retailer_g>X distributor_justified_trust)), is FALSE in the model
+  time for checking formula 9 = 0.028
+  Formula number 10: (AG (<distributor_g>X manufacturer_justified_trust)), is FALSE in the model
+  time for checking formula 10 = 0.013
+  Formula number 11: K(Distributor, (<retailer_g>X distributor_justified_trust)), is TRUE in the model
+  time for checking formula 11 = 0
+  Formula number 12: K(Manufacturer, (<distributor_g>X manufacturer_justified_trust)), is TRUE in the model
+  time for checking formula 12 = 0
+  Formula number 13: (EF (! distributor_justified_trust)), is TRUE in the model
+  time for checking formula 13 = 0.029
+  Formula number 14: (EF (! manufacturer_justified_trust)), is TRUE in the model
+  time for checking formula 14 = 0.01
+  Formula number 15: (AG ((! distributor_justified_trust) -> K(Distributor, (! distributor_justified_trust)))), is FALSE in the model
+  time for checking formula 15 = 0.032
+  Formula number 16: (AG ((! manufacturer_justified_trust) -> K(Manufacturer, (! manufacturer_justified_trust)))), is FALSE in the model
+  time for checking formula 16 = 0.015
+  Formula number 17: (AG ((! distributor_justified_trust) -> (AF distributor_justified_trust))), is FALSE in the model
+  time for checking formula 17 = 0.028
+  Formula number 18: (AG ((! manufacturer_justified_trust) -> (AF manufacturer_justified_trust))), is FALSE in the model
+  time for checking formula 18 = 0.025
+  Formula number 19: (AG ((! distributor_justified_trust) -> (<retailer_g>F distributor_justified_trust))), is TRUE in the model
+  time for checking formula 19 = 0.029
+  Formula number 20: (AG ((! manufacturer_justified_trust) -> (<distributor_g>F manufacturer_justified_trust))), is TRUE in the model
+  time for checking formula 20 = 0.016
+  Formula number 21: (EF distributor_empty_state), is FALSE in the model
+  time for checking formula 21 = 0.029
+  Formula number 22: (AG (retailer_behaviour_truthful -> distributor_justified_trust)), is TRUE in the model
+  time for checking formula 22 = 0.001
+  Formula number 23: (AG (distributor_behaviour_truthful -> manufacturer_justified_trust)), is TRUE in the model
+  time for checking formula 23 = 0
+done, 23 formulae successfully read and checked
+time for model checking = 0.499
+execution time = 1.362
+number of reachable states = 4218
+BDD memory in use = 18046240
+**** CUDD modifiable parameters ****
+Hard limit for cache size: 699050
+Cache hit threshold for resizing: 30%
+Garbage collection enabled: yes
+Limit for fast unique table growth: 419430
+Maximum number of variables sifted per reordering: 1000
+Maximum number of variable swaps per reordering: 2000000
+Maximum growth while sifting a variable: 1.2
+Dynamic reordering of BDDs enabled: no
+Default BDD reordering method: 14
+Dynamic reordering of ZDDs enabled: no
+Default ZDD reordering method: 4
+Realignment of ZDDs to BDDs enabled: no
+Realignment of BDDs to ZDDs enabled: no
+Dead nodes counted in triggering reordering: no
+Group checking criterion: 7
+Recombination threshold: 0
+Symmetry violation threshold: 0
+Arc violation threshold: 0
+GA population size: 0
+Number of crossovers for GA: 0
+Next reordering threshold: 14740
+**** CUDD non-modifiable parameters ****
+Memory in use: 18046240
+Peak number of nodes: 257544
+Peak number of live nodes: 49910
+Number of BDD variables: 99
+Number of ZDD variables: 0
+Number of cache entries: 262144
+Number of cache look-ups: 2211237
+Number of cache hits: 1155171
+Number of cache insertions: 1057959
+Number of cache collisions: 318394
+Number of cache deletions: 634413
+Cache used slots = 97.73% (expected 95.63%)
+Soft limit for cache size: 437248
+Number of buckets in unique table: 109312
+Used buckets in unique table: 66.81% (expected 66.79%)
+Number of BDD and ADD nodes: 129971
+Number of ZDD nodes: 0
+Number of dead BDD and ADD nodes: 108988
+Number of dead ZDD nodes: 0
+Total number of nodes allocated: 926893
+Total number of nodes reclaimed: 2303927
+Garbage collections so far: 16
+Time for garbage collection: 0.00 sec
+Reorderings so far: 13
+Time for reordering: 0.00 sec

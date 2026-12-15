@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="706" viewBox="0 0 1060 706" role="img" aria-labelledby="title description">
+<title id="title">M2 before and after E5</title>
+<desc id="description">From the same initial state with stock inv3, the core model and E5 permit both honest and deceptive inv3 reports. These have equal Distributor observations. E5 removes the honest inv2 choice while leaving the deceptive inv2 choice available. I01 changes from false to true. I05 is false in both.</desc>
+<defs>
+  <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+    <path d="M0,0 L7,3.5 L0,7 z" fill="#5c6871"/>
+  </marker>
+</defs>
+<style>
+  text { font-family: Helvetica, Arial, sans-serif; fill: #202f3c; }
+  .title { font-size: 34px; font-weight: bold; }
+  .subtitle { font-size: 21px; }
+  .heading { font-size: 26px; font-weight: bold; }
+  .verdict { font-size: 21px; font-weight: bold; }
+  .boxhead { font-size: 21px; font-weight: bold; }
+  .body { font-size: 21px; }
+  .note { font-size: 19px; }
+  .legend { font-size: 19px; }
+  .branch { fill: none; stroke: #5c6871; stroke-width: 1.5; }
+  .match { fill: none; stroke: #5c6871; stroke-width: 1.7; stroke-dasharray: 2 5; stroke-linecap: round; }
+</style>
+<rect width="1060" height="706" fill="white"/>
+<line x1="530" y1="91" x2="530" y2="603" stroke="#cdd4d9"/>
+
+<text x="24" y="46" class="title">M2 before and after E5</text>
+<text x="24" y="76" class="subtitle">Retailer reporting choices from a matched initial state</text>
+<g transform="translate(24 0)">
+<text x="0" y="119" class="heading">Before E5, core M2</text>
+<text x="0" y="150" class="verdict" style="fill:#963e45">I01  FALSE</text>
+<text x="212" y="150" class="verdict" style="fill:#963e45">I05  FALSE</text>
+<path d="M223 232 V248 H12 V550" class="branch"/>
+<path d="M12 290 H39" class="branch" marker-end="url(#arrow)"/>
+<path d="M12 368 H39" class="branch" marker-end="url(#arrow)"/>
+<path d="M12 472 H39" class="branch" marker-end="url(#arrow)"/>
+<path d="M12 550 H39" class="branch" marker-end="url(#arrow)"/>
+<path d="M442 290 H465 V368 H442" class="match"/>
+<rect x="40" y="171" width="402" height="62" fill="#f1f4f6" stroke="#78909c" stroke-width="1.4"/>
+<text x="52" y="196" class="boxhead">State 0, communication</text>
+<text x="52" y="221" class="body">Retailer stock inv3</text>
+<rect x="40" y="259" width="402" height="62" fill="#e1f3e6" stroke="#597460" stroke-width="1.4"/>
+<text x="52" y="284" class="boxhead">State 28, honest label</text>
+<text x="52" y="309" class="body">Reports inv3, accurate</text>
+<rect x="40" y="337" width="402" height="62" fill="#e1f3e6" stroke="#597460" stroke-width="1.4"/>
+<text x="52" y="362" class="boxhead">State 23, deceptive label</text>
+<text x="52" y="387" class="body">Reports inv3, accurate</text>
+<path d="M40 420 H66" class="match"/>
+<text x="75" y="427" class="note">Same Distributor observations</text>
+<rect x="40" y="441" width="402" height="62" fill="#ffe2e2" stroke="#9b4047" stroke-width="1.4"/>
+<text x="52" y="466" class="boxhead">State 21, honest label</text>
+<text x="52" y="491" class="body">Reports inv2, inaccurate</text>
+<rect x="40" y="519" width="402" height="62" fill="#ffe2e2" stroke="#9b4047" stroke-width="1.4"/>
+<text x="52" y="544" class="boxhead">State 18, deceptive label</text>
+<text x="52" y="569" class="body">Reports inv2, inaccurate</text>
+</g>
+<g transform="translate(550 0)">
+<text x="0" y="119" class="heading">After E5, honest reporting rule</text>
+<text x="0" y="150" class="verdict" style="fill:#284f35">I01  TRUE</text>
+<text x="212" y="150" class="verdict" style="fill:#963e45">I05  FALSE</text>
+<path d="M223 232 V248 H12 V550" class="branch"/>
+<path d="M12 290 H39" class="branch" marker-end="url(#arrow)"/>
+<path d="M12 368 H39" class="branch" marker-end="url(#arrow)"/>
+<path d="M12 550 H39" class="branch" marker-end="url(#arrow)"/>
+<path d="M442 290 H465 V368 H442" class="match"/>
+<rect x="40" y="171" width="402" height="62" fill="#f1f4f6" stroke="#78909c" stroke-width="1.4"/>
+<text x="52" y="196" class="boxhead">State 0, communication</text>
+<text x="52" y="221" class="body">Retailer stock inv3</text>
+<rect x="40" y="259" width="402" height="62" fill="#e1f3e6" stroke="#597460" stroke-width="1.4"/>
+<text x="52" y="284" class="boxhead">State 26, honest label</text>
+<text x="52" y="309" class="body">Reports inv3, accurate</text>
+<rect x="40" y="337" width="402" height="62" fill="#e1f3e6" stroke="#597460" stroke-width="1.4"/>
+<text x="52" y="362" class="boxhead">State 25, deceptive label</text>
+<text x="52" y="387" class="body">Reports inv3, accurate</text>
+<path d="M40 420 H66" class="match"/>
+<text x="75" y="427" class="note">Same Distributor observations</text>
+<rect x="40" y="441" width="402" height="62" fill="#f4f5f6" stroke="#a7b0b6" stroke-width="1.4"/>
+<text x="52" y="466" class="boxhead">Honest inv2 choice blocked</text>
+<text x="52" y="491" class="body">E5 permits only inv3 under this label.</text>
+<rect x="40" y="519" width="402" height="62" fill="#ffe2e2" stroke="#9b4047" stroke-width="1.4"/>
+<text x="52" y="544" class="boxhead">State 18, deceptive label</text>
+<text x="52" y="569" class="body">Reports inv2, inaccurate</text>
+</g>
+<line x1="24" y1="608" x2="1036" y2="608" stroke="#cdd4d9"/>
+<text x="24" y="634" class="legend">I01 asks whether an honest label always implies accuracy when the report is sent.</text>
+<text x="24" y="657" class="legend">I05 asks whether the Distributor always knows when the Retailer’s label is honest.</text>
+<text x="24" y="682" class="legend">Arrows show joint actions with Retailer order none and the other agents’ choices fixed.</text>
+</svg>

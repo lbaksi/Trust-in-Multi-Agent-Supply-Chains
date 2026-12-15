@@ -1,0 +1,9 @@
+Model,Mode,Sender,Receiver,Reachable states,Accurate post-report states,Inaccurate or missing post-report states,Accurate post-report states with known honest intention,Post-report states with known deceptive intention,Inaccurate or missing states without known deceptive intention,Missing post-report states,Missing post-report states without known deceptive intention
+M2,independent,Retailer,Distributor,16818,4748,1744,0,0,1744,0,0
+M2,independent,Distributor,Manufacturer,16818,3528,2964,0,0,2964,0,0
+M2,honest_reports_accurately,Retailer,Distributor,10726,3662,674,0,334,340,0,0
+M2,honest_reports_accurately,Distributor,Manufacturer,10726,3052,1284,0,462,822,0,0
+M3,independent,Retailer,Distributor,23810,5152,5152,0,0,5152,5152,5152
+M3,independent,Distributor,Manufacturer,23810,5152,5152,0,0,5152,5152,5152
+M3,honest_reports_accurately,Retailer,Distributor,13401,3864,1932,0,1932,0,1932,0
+M3,honest_reports_accurately,Distributor,Manufacturer,13401,3864,1932,0,1932,0,1932,0

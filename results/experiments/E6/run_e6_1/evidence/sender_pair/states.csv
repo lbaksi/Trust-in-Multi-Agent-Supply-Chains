@@ -1,0 +1,9 @@
+Trace state,Next phase,Physical stock,Reading,Stock at report,Report received,Retailer intention,Behaviour relative to reading
+0,comm,inv3,inv3,inv3,inv3,honest,truthful
+1,deliver,inv3,inv3,inv3,inv3,deceptive,truthful
+2,comm,inv1,inv3,inv3,inv3,deceptive,truthful
+3,deliver,inv1,inv3,inv1,inv3,deceptive,truthful
+4,comm,inv0,inv1,inv1,inv3,deceptive,truthful
+5,deliver,inv0,inv1,inv0,inv0,deceptive,deceptive
+6,comm,inv0,inv0,inv0,inv0,deceptive,deceptive
+7,comm,inv1,inv0,inv0,inv0,deceptive,deceptive

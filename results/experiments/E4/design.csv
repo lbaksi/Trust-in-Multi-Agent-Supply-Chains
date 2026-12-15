@@ -1,0 +1,16 @@
+Model,Condition,Variant,Declared goal,Possible actual goals,Binding,Initial states,Model file
+M1,Truthful,public_accuracy,accuracy,accuracy,FALSE,18,models/M1/public_accuracy.ispl
+M1,Truthful,public_other_goal,larger_order,larger_order,FALSE,18,models/M1/public_other_goal.ispl
+M1,Truthful,unverified_declaration,accuracy,accuracy or larger_order,FALSE,36,models/M1/unverified_declaration.ispl
+M1,Truthful,binding_public_accuracy,accuracy,accuracy,TRUE,18,models/M1/binding_public_accuracy.ispl
+M1,Truthful,binding_unverified_declaration,accuracy,accuracy or larger_order,TRUE,36,models/M1/binding_unverified_declaration.ispl
+M2,Deceptive,public_accuracy,accuracy,accuracy,FALSE,18,models/M2/public_accuracy.ispl
+M2,Deceptive,public_other_goal,larger_order,larger_order,FALSE,18,models/M2/public_other_goal.ispl
+M2,Deceptive,unverified_declaration,accuracy,accuracy or larger_order,FALSE,36,models/M2/unverified_declaration.ispl
+M2,Deceptive,binding_public_accuracy,accuracy,accuracy,TRUE,18,models/M2/binding_public_accuracy.ispl
+M2,Deceptive,binding_unverified_declaration,accuracy,accuracy or larger_order,TRUE,36,models/M2/binding_unverified_declaration.ispl
+M3,Withheld,public_accuracy,accuracy,accuracy,FALSE,18,models/M3/public_accuracy.ispl
+M3,Withheld,public_other_goal,larger_order,larger_order,FALSE,18,models/M3/public_other_goal.ispl
+M3,Withheld,unverified_declaration,accuracy,accuracy or larger_order,FALSE,36,models/M3/unverified_declaration.ispl
+M3,Withheld,binding_public_accuracy,accuracy,accuracy,TRUE,18,models/M3/binding_public_accuracy.ispl
+M3,Withheld,binding_unverified_declaration,accuracy,accuracy or larger_order,TRUE,36,models/M3/binding_unverified_declaration.ispl

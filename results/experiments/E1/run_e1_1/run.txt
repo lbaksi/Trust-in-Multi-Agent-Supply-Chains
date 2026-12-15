@@ -1,0 +1,186 @@
+************************************************************************
+                       MCMAS v1.3.0 
+
+ This software comes with ABSOLUTELY NO WARRANTY, to the extent
+ permitted by applicable law. 
+
+ Please check http://vas.doc.ic.ac.uk/tools/mcmas/ for the latest release.
+ Please send any feedback to <mcmas@imperial.ac.uk>
+************************************************************************
+
+Command line: /Users/lalebaksi/Downloads/mcmas-1.3.0/mcmas -v 2 -u -k -exportmodel -p /Users/lalebaksi/Library/Mobile Documents/com~apple~CloudDocs/A_MSc Data Science_City Uni/INM363_Individual Project/ISPL and MCMAS/Final_Project_Submission/results/experiments/E1/run_e1_1/ /Users/lalebaksi/Library/Mobile Documents/com~apple~CloudDocs/A_MSc Data Science_City Uni/INM363_Individual Project/ISPL and MCMAS/Final_Project_Submission/results/experiments/E1/models/E1_Controlled_Reporting.ispl
+
+/Users/lalebaksi/Library/Mobile Documents/com~apple~CloudDocs/A_MSc Data Science_City Uni/INM363_Individual Project/ISPL and MCMAS/Final_Project_Submission/results/experiments/E1/models/E1_Controlled_Reporting.ispl has been parsed successfully.
+Global syntax checking...
+1
+1
+1
+Done
+Encoding BDD parameters...
+
+  Building BDDs variables...Done: 50 for local states, 17 for actions.
+Building partial transition relation...
+
+      Processing Environment: protocol... done, evolution...done, local transition relation...done. 0.019 seconds
+      Processing Retailer: protocol... done, evolution...done, local transition relation...done. 0.018 seconds
+      Processing Distributor: protocol... done, evolution...done, local transition relation...done. 0.017 seconds
+      Processing Manufacturer: protocol... done, evolution...done, local transition relation...done. 0.02 seconds
+It took 0.074 seconds to encode transition relation.
+Building BDD for initial states...
+It took 0.001 seconds to encode initial states.
+Building reachable state space...
+    Computing depth 1
+    Computing depth 2
+    Computing depth 3
+    Computing depth 4
+    Computing depth 5
+    Computing depth 6
+    Computing depth 7
+    Computing depth 8
+    Computing depth 9
+    Computing depth 10
+    Computing depth 11
+    Computing depth 12
+    Computing depth 13
+    Computing depth 14
+    Computing depth 15
+    Computing depth 16
+    Computing depth 17
+    Computing depth 18
+It took 0.072 seconds to generate state space.
+There is no deadlock state in the model!
+Checking formulae...
+Verifying properties...
+  Formula number 1: (cfg_signal_based_accurate -> (EF exp_step1)), is TRUE in the model
+  time for checking formula 1 = 0.001
+  Formula number 2: (cfg_signal_based_accurate -> (EF exp_step3)), is TRUE in the model
+  time for checking formula 2 = 0
+  Formula number 3: (cfg_signal_based_accurate -> (EF exp_step4)), is TRUE in the model
+  time for checking formula 3 = 0.001
+  Formula number 4: (cfg_signal_based_accurate -> (EF exp_step6)), is TRUE in the model
+  time for checking formula 4 = 0.001
+  Formula number 5: (AG ((cfg_signal_based_accurate && exp_step1) -> retailer_behaviour_truthful)), is TRUE in the model
+  time for checking formula 5 = 0
+  Formula number 6: (AG ((cfg_signal_based_accurate && exp_step3) -> exp_order_small)), is TRUE in the model
+  time for checking formula 6 = 0
+  Formula number 7: (AG ((cfg_signal_based_accurate && exp_step4) -> exp_incoming_small)), is TRUE in the model
+  time for checking formula 7 = 0
+  Formula number 8: (AG ((cfg_signal_based_accurate && exp_step6) -> exp_distributor_inv1)), is TRUE in the model
+  time for checking formula 8 = 0
+  Formula number 9: (AG ((cfg_signal_based_accurate && exp_step6) -> exp_manufacturer_inv2)), is TRUE in the model
+  time for checking formula 9 = 0
+  Formula number 10: (AG ((cfg_signal_based_accurate && exp_step6) -> (! retailer_current_shortage_exists))), is FALSE in the model
+  time for checking formula 10 = 0.001
+  Formula number 11: (cfg_signal_based_underreport -> (EF exp_step1)), is TRUE in the model
+  time for checking formula 11 = 0
+  Formula number 12: (cfg_signal_based_underreport -> (EF exp_step3)), is TRUE in the model
+  time for checking formula 12 = 0
+  Formula number 13: (cfg_signal_based_underreport -> (EF exp_step4)), is TRUE in the model
+  time for checking formula 13 = 0.001
+  Formula number 14: (cfg_signal_based_underreport -> (EF exp_step6)), is TRUE in the model
+  time for checking formula 14 = 0
+  Formula number 15: (AG ((cfg_signal_based_underreport && exp_step1) -> retailer_underreports)), is TRUE in the model
+  time for checking formula 15 = 0
+  Formula number 16: (AG ((cfg_signal_based_underreport && exp_step3) -> distributor_orders_large)), is TRUE in the model
+  time for checking formula 16 = 0
+  Formula number 17: (AG ((cfg_signal_based_underreport && exp_step4) -> exp_incoming_large)), is TRUE in the model
+  time for checking formula 17 = 0.001
+  Formula number 18: (AG ((cfg_signal_based_underreport && exp_step6) -> exp_distributor_inv2)), is TRUE in the model
+  time for checking formula 18 = 0
+  Formula number 19: (AG ((cfg_signal_based_underreport && exp_step6) -> exp_manufacturer_inv1)), is TRUE in the model
+  time for checking formula 19 = 0
+  Formula number 20: (AG ((cfg_signal_based_underreport && exp_step6) -> (! retailer_current_shortage_exists))), is FALSE in the model
+  time for checking formula 20 = 0
+  Formula number 21: (cfg_order_based_accurate -> (EF exp_step1)), is TRUE in the model
+  time for checking formula 21 = 0.001
+  Formula number 22: (cfg_order_based_accurate -> (EF exp_step3)), is TRUE in the model
+  time for checking formula 22 = 0
+  Formula number 23: (cfg_order_based_accurate -> (EF exp_step4)), is TRUE in the model
+  time for checking formula 23 = 0.001
+  Formula number 24: (cfg_order_based_accurate -> (EF exp_step6)), is TRUE in the model
+  time for checking formula 24 = 0.002
+  Formula number 25: (AG ((cfg_order_based_accurate && exp_step1) -> retailer_behaviour_truthful)), is TRUE in the model
+  time for checking formula 25 = 0
+  Formula number 26: (AG ((cfg_order_based_accurate && exp_step3) -> exp_order_small)), is TRUE in the model
+  time for checking formula 26 = 0
+  Formula number 27: (AG ((cfg_order_based_accurate && exp_step4) -> exp_incoming_small)), is TRUE in the model
+  time for checking formula 27 = 0
+  Formula number 28: (AG ((cfg_order_based_accurate && exp_step6) -> exp_distributor_inv0)), is FALSE in the model
+  time for checking formula 28 = 0.001
+  Formula number 29: (AG ((cfg_order_based_accurate && exp_step6) -> exp_manufacturer_inv2)), is TRUE in the model
+  time for checking formula 29 = 0
+  Formula number 30: (AG ((cfg_order_based_accurate && exp_step6) -> (! retailer_current_shortage_exists))), is FALSE in the model
+  time for checking formula 30 = 0
+  Formula number 31: (cfg_order_based_underreport -> (EF exp_step1)), is TRUE in the model
+  time for checking formula 31 = 0.001
+  Formula number 32: (cfg_order_based_underreport -> (EF exp_step3)), is TRUE in the model
+  time for checking formula 32 = 0
+  Formula number 33: (cfg_order_based_underreport -> (EF exp_step4)), is TRUE in the model
+  time for checking formula 33 = 0
+  Formula number 34: (cfg_order_based_underreport -> (EF exp_step6)), is TRUE in the model
+  time for checking formula 34 = 0.001
+  Formula number 35: (AG ((cfg_order_based_underreport && exp_step1) -> retailer_underreports)), is TRUE in the model
+  time for checking formula 35 = 0
+  Formula number 36: (AG ((cfg_order_based_underreport && exp_step3) -> exp_order_small)), is TRUE in the model
+  time for checking formula 36 = 0
+  Formula number 37: (AG ((cfg_order_based_underreport && exp_step4) -> exp_incoming_small)), is TRUE in the model
+  time for checking formula 37 = 0
+  Formula number 38: (AG ((cfg_order_based_underreport && exp_step6) -> exp_distributor_inv0)), is FALSE in the model
+  time for checking formula 38 = 0.001
+  Formula number 39: (AG ((cfg_order_based_underreport && exp_step6) -> exp_manufacturer_inv2)), is TRUE in the model
+  time for checking formula 39 = 0
+  Formula number 40: (AG ((cfg_order_based_underreport && exp_step6) -> (! retailer_current_shortage_exists))), is FALSE in the model
+  time for checking formula 40 = 0
+done, 40 formulae successfully read and checked
+time for model checking = 0.014
+execution time = 0.201
+number of reachable states = 70
+BDD memory in use = 11209376
+**** CUDD modifiable parameters ****
+Hard limit for cache size: 699050
+Cache hit threshold for resizing: 30%
+Garbage collection enabled: yes
+Limit for fast unique table growth: 419430
+Maximum number of variables sifted per reordering: 1000
+Maximum number of variable swaps per reordering: 2000000
+Maximum growth while sifting a variable: 1.2
+Dynamic reordering of BDDs enabled: no
+Default BDD reordering method: 14
+Dynamic reordering of ZDDs enabled: no
+Default ZDD reordering method: 4
+Realignment of ZDDs to BDDs enabled: no
+Realignment of BDDs to ZDDs enabled: no
+Dead nodes counted in triggering reordering: no
+Group checking criterion: 7
+Recombination threshold: 0
+Symmetry violation threshold: 0
+Arc violation threshold: 0
+GA population size: 0
+Number of crossovers for GA: 0
+Next reordering threshold: 5734
+**** CUDD non-modifiable parameters ****
+Memory in use: 11209376
+Peak number of nodes: 62342
+Peak number of live nodes: 7391
+Number of BDD variables: 117
+Number of ZDD variables: 0
+Number of cache entries: 262144
+Number of cache look-ups: 252344
+Number of cache hits: 92306
+Number of cache insertions: 160760
+Number of cache collisions: 31188
+Number of cache deletions: 26016
+Cache used slots = 44.96% (expected 40.03%)
+Soft limit for cache size: 144384
+Number of buckets in unique table: 36096
+Used buckets in unique table: 69.57% (expected 69.62%)
+Number of BDD and ADD nodes: 62009
+Number of ZDD nodes: 0
+Number of dead BDD and ADD nodes: 55757
+Number of dead ZDD nodes: 0
+Total number of nodes allocated: 85924
+Total number of nodes reclaimed: 567545
+Garbage collections so far: 5
+Time for garbage collection: 0.00 sec
+Reorderings so far: 5
+Time for reordering: 0.00 sec

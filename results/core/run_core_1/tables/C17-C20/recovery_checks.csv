@@ -1,0 +1,5 @@
+Model,Formula pair,Link,Inevitable recovery,Strategic recovery,Failed communication states,Failed delivery states,Bound from communication,Bound from delivery
+M2 Deceptive,C17 / C19,Retailer → Distributor,FALSE,TRUE,4104,1744,1,2
+M2 Deceptive,C18 / C20,Distributor → Manufacturer,FALSE,TRUE,4704,2964,1,2
+M3 Withheld,C17 / C19,Retailer → Distributor,FALSE,TRUE,6744,5152,1,2
+M3 Withheld,C18 / C20,Distributor → Manufacturer,FALSE,TRUE,6744,5152,1,2

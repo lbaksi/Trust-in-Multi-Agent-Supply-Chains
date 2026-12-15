@@ -1,0 +1,5 @@
+Model,Variant,Core states,Projected states,Core labelled transitions,Projected labelled transitions,Distinct source and destination pairs
+M2,state_ablated,16818,4218,697760,174800,16244
+M2,state_and_action_ablated,16818,4218,697760,43700,16244
+M3,state_ablated,23810,5966,1207264,302176,30300
+M3,state_and_action_ablated,23810,5966,1207264,75544,30300

@@ -1,0 +1,5 @@
+Core ID,Role,Trace state,Full graph state,Phase,Sender recorded stock,Receiver’s report,Report-time accuracy
+C15,Reachable failure,11,7688,Delivery,inv1,inv0,FALSE
+C15,Indistinguishable alternative,12,4247,Delivery,inv0,inv0,TRUE
+C16,Reachable failure,3,2485,Delivery,inv1,inv0,FALSE
+C16,Indistinguishable alternative,4,3954,Delivery,inv0,inv0,TRUE

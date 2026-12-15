@@ -1,0 +1,65 @@
+E3. Removing private intention labels
+7 December 2026
+
+Question
+
+What happens to the cost of verification when the private intention labels
+are removed from the corrected Deceptive and Withheld models?
+
+Design
+
+Full is the corrected core model with the E3 formula workload. State ablated
+removes the intention variables, their updates and initial values, and the
+associated propositions. It keeps the paired hint and dint action labels.
+State and action ablated also merges each pair that has the same reporting
+and ordering behaviour, and removes duplicate action choices and guards.
+Retailer and Distributor have varying binary intention labels. The
+Manufacturer label is fixed and is removed with the other intention fields.
+
+The workload is C01 to C21 plus I03 and I04, with the original reporting
+behaviour definition for each condition. I01, I02, I05 and I06 reference
+intention and are excluded. The formula mapping preserves the original full,
+corrected core and E3 numbers. The three variants in each condition check
+the same 23 formulae. The 18 initial stock combinations are retained.
+
+The first check compared every formula expression and verdict against the
+saved corrected core runs. The benchmark then used five sequential rounds
+with a rotated order of the variants and alternating order of M2 and M3.
+Every invocation used MCMAS 1.3.0 with -v 2 -u -k. Graph exports were run
+separately. The runtime column is MCMAS's reported execution time. The BDD
+column is the tool's reported memory in use, in bytes.
+
+Evidence
+
+formulae.csv records the selected properties and their corrected core
+verdicts. run_e3_1/rounds.csv lists all 30 invocations and
+run_e3_1/benchmark_summary.csv gives the medians and ranges. The raw log
+for each invocation sits under its round, model and variant. All runs have
+matching verdicts and no deadlocks.
+
+graphs/transition_projection.csv compares the state and labelled transition
+sets with the saved core graphs. For state ablation the comparison removes
+the intention values while retaining the labels. For state and action
+ablation it also maps both labels in each pair to the same action. The
+audit checks equality of the resulting state and transition sets. Claims
+about knowledge and strategy are scoped to the tested formulae. The
+runtime and BDD measurements are specific to this model encoding, workload
+and local run. The older 85-formula experiment used the October models.
+
+Reproduction from Final_Project_Submission
+
+MCMAS="/Users/lalebaksi/Downloads/mcmas-1.3.0/mcmas"
+E3="$PWD/results/experiments/E3"
+
+python3 -B scripts/intention_ablation.py benchmark \
+  "$E3" "$E3/run_e3_2" --mcmas "$MCMAS"
+
+python3 -B scripts/intention_ablation.py audit-graphs \
+  "$E3" "$PWD/results/core/run_core_1" "$E3/graphs_2" --mcmas "$MCMAS"
+
+The build subcommand regenerates the models and formula mapping from the
+corrected core models and saved baseline logs. Use a new folder for the output.
+
+python3 -B scripts/intention_ablation.py build \
+  "$PWD" "$PWD/results/experiments/E3_rebuild"
+

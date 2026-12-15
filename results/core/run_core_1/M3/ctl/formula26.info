@@ -1,0 +1,96 @@
+-- State 0 --
+  Agent Environment
+    demand_level=medium
+    distributor_order=none
+    distributor_signal=inv3
+    pending_to_distributor=none
+    pending_to_retailer=none
+    phase=comm
+    retailer_order=none
+    retailer_signal=inv1
+  Agent Retailer
+    actual_inventory=inv1
+    communication_mode=communicating
+    current_shortage=none
+    intention=honest
+    last_actual_inventory=inv1
+    reported_inventory=inv1
+  Agent Distributor
+    actual_inventory=inv3
+    communication_mode=communicating
+    intention=honest
+    last_actual_inventory=inv3
+    received_report=inv1
+    reported_inventory=inv3
+  Agent Manufacturer
+    actual_inventory=inv3
+    communication_mode=truthful
+    intention=honest
+    last_actual_inventory=inv3
+    received_report=inv3
+    reported_inventory=inv3
+
+-- State 1 --
+  Agent Environment
+    demand_level=medium
+    distributor_order=none
+    distributor_signal=inv3
+    pending_to_distributor=none
+    pending_to_retailer=none
+    phase=deliver
+    retailer_order=small
+    retailer_signal=inv1
+  Agent Retailer
+    actual_inventory=inv1
+    communication_mode=communicating
+    current_shortage=none
+    intention=honest
+    last_actual_inventory=inv1
+    reported_inventory=inv1
+  Agent Distributor
+    actual_inventory=inv3
+    communication_mode=communicating
+    intention=honest
+    last_actual_inventory=inv3
+    received_report=inv1
+    reported_inventory=inv3
+  Agent Manufacturer
+    actual_inventory=inv3
+    communication_mode=truthful
+    intention=honest
+    last_actual_inventory=inv3
+    received_report=inv3
+    reported_inventory=inv3
+
+-- State 2 --
+  Agent Environment
+    demand_level=low
+    distributor_order=none
+    distributor_signal=inv3
+    pending_to_distributor=none
+    pending_to_retailer=none
+    phase=deliver
+    retailer_order=small
+    retailer_signal=inv1
+  Agent Retailer
+    actual_inventory=inv1
+    communication_mode=communicating
+    current_shortage=none
+    intention=deceptive
+    last_actual_inventory=inv1
+    reported_inventory=inv1
+  Agent Distributor
+    actual_inventory=inv3
+    communication_mode=communicating
+    intention=honest
+    last_actual_inventory=inv3
+    received_report=inv1
+    reported_inventory=inv3
+  Agent Manufacturer
+    actual_inventory=inv3
+    communication_mode=truthful
+    intention=honest
+    last_actual_inventory=inv3
+    received_report=inv3
+    reported_inventory=inv3
+

@@ -1,0 +1,4 @@
+Trace state,Full graph state,Phase,Snapshot,Current stock,Received report,Report-time accuracy,Current accuracy
+0,4,Communication,inv2,inv2,inv2,TRUE,TRUE
+1,161,Delivery,inv2,inv2,inv2,TRUE,TRUE
+2,928,Communication,inv2,inv0,inv2,TRUE,FALSE

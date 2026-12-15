@@ -1,0 +1,13 @@
+Model,Core ID,MCMAS position,Full-model ID,Link,Condition,States meeting condition,Consequent holds,Consequent fails,Verdict
+M2 Deceptive,I01,22,F82,Retailer → Distributor,Honest intention label,8418,5494,2924,FALSE
+M2 Deceptive,I02,23,F93,Distributor → Manufacturer,Honest intention label,8418,4584,3834,FALSE
+M2 Deceptive,I03,24,F83,Retailer → Distributor,Truthful behaviour,10970,10970,0,TRUE
+M2 Deceptive,I04,25,F94,Distributor → Manufacturer,Truthful behaviour,9150,9150,0,TRUE
+M2 Deceptive,I05,26,F86,Retailer → Distributor,Honest intention label,8418,6,8412,FALSE
+M2 Deceptive,I06,27,F97,Distributor → Manufacturer,Honest intention label,8418,9,8409,FALSE
+M3 Withheld,I01,22,F82,Retailer → Distributor,Honest intention label,11914,5966,5948,FALSE
+M3 Withheld,I02,23,F93,Distributor → Manufacturer,Honest intention label,11914,5966,5948,FALSE
+M3 Withheld,I03,24,F83,Retailer → Distributor,Communicating behaviour,11914,11914,0,TRUE
+M3 Withheld,I04,25,F94,Distributor → Manufacturer,Communicating behaviour,11914,11914,0,TRUE
+M3 Withheld,I05,26,F86,Retailer → Distributor,Honest intention label,11914,10,11904,FALSE
+M3 Withheld,I06,27,F97,Distributor → Manufacturer,Honest intention label,11914,12,11902,FALSE

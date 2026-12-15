@@ -1,0 +1,89 @@
+E2. Private reporting goal
+7 December 2026
+
+Question
+
+Can the Retailer have an influence goal, attempt an underreport and achieve a
+larger Distributor order? Can the Distributor distinguish the Retailer's two
+goals at the start?
+
+Design
+
+The six models use the corrected E1 setup. Initial stock is inv2 at Retailer,
+inv2 at Distributor and inv3 at Manufacturer. Demand is medium throughout.
+The order-based Distributor uses the stored Retailer order. The signal-based
+Distributor uses the stored Retailer report. Each policy is fixed in its
+three models. Each model allows both goals, only the influence goal or only
+the accurate-information goal.
+
+The accurate-information goal permits the accurate first report. The influence
+goal permits both an accurate first report and an underreport from inv2 to
+inv1. Either report is sent with the same Retailer order of small. The model
+records an attempt on the underreporting branch. Later reports are accurate.
+The first underreport uses the existing dint action label. It updates the old
+intention label. The new private goal and the attempt field carry the meaning
+of the E2 intervention.
+
+Results
+
+All six models verify without deadlocks. The corrected models reproduce all
+84 October verdicts for the 14 E2 properties. Reachable states in the both-goal,
+influence-only and accurate-information models are 53, 35 and 18 under the
+order-based policy, and 51, 33 and 18 under the signal-based policy.
+
+Under either policy, the influence goal permits an attempt. When the
+Distributor uses the report, the attempt leads to a large order at step 3.
+The accurate branch gives a small order. When the Distributor uses the stored
+Retailer order, both branches give a small order. Under the signal-based
+policy the Retailer can choose the attempt to reach the target, while the
+goal by itself leaves an accurate report available. The attempt changes
+the order placed by the Distributor with the Manufacturer. Retailer shortage
+is low (one unit) at step 6 in every checked branch.
+
+In the two both-goal models, the initial states agree on every Distributor
+observation. The knowledge implication is false in each model. In the
+influence-only models the restriction to one possible goal makes that
+implication true. In the accurate-information-only models the implication
+is vacuously true because the influence goal is absent.
+
+Use the influence-only models for the existence properties. A verdict of
+FALSE for an EF formula in a both-goal model can arise because the property
+fails from one of the two initial states. The audit labels vacuous checks
+where the antecedent is absent.
+
+Verification
+
+The audit reads model.info, model.dot and run.txt. It checks all 14 verdicts
+against the paths and observations in each export. It checks that after
+the first reporting choice each path is deterministic and that its whole
+projected graph matches the corresponding corrected E1 reporting case.
+The projection drops the private E2 goal and attempt record and matches the
+underreport action by its report and order, leaving physical and channel
+values intact. This verifies the comparison at the chosen experimental stock
+and demand settings.
+
+Files
+
+models/ contains the six ISPL models. formulae.csv maps the E2 identifiers
+to MCMAS formula numbers. run_e2_1/ contains the logs and full graph exports.
+It also contains verification_summary.csv, episode_outcomes.csv and
+verdicts.csv.
+
+Reproduction from Final_Project_Submission
+
+MCMAS="/Users/lalebaksi/Downloads/mcmas-1.3.0/mcmas"
+E2="$PWD/results/experiments/E2"
+RUN="$E2/run_e2_2"
+
+mkdir "$RUN"
+for MODEL in "$E2"/models/*.ispl
+do
+  CASE_NAME=$(basename "$MODEL" .ispl)
+  OUT="$RUN/$CASE_NAME"
+  mkdir "$OUT" &&
+    "$MCMAS" -v 2 -u -k -exportmodel -p "$OUT/" "$MODEL" > "$OUT/run.txt" 2>&1 ||
+    break
+done
+
+python3 -B scripts/goal_prototype.py audit "$RUN" "$PWD/results/experiments/E1/run_e1_1"
+
