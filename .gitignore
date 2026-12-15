@@ -7,3 +7,5 @@ __pycache__/
 /results/core/rebuilt_maps/
 /results/core/rebuilt_tables/
 /results/experiments/E1/run_e1_3/
+/results/core/notebook_counterexamples/
+/results/experiments/E1/**/verdict_comparison.csv

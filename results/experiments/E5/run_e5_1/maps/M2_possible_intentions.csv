@@ -1,3 +1,0 @@
-Control,Received report,Stored Retailer order,Possible intentions,Honest example state,Deceptive example state
-Independent,inv0,small,honest or deceptive,64,65
-Honest reports accurately,inv0,small,deceptive,,32

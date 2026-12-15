@@ -72,6 +72,19 @@ The [Python script guide](scripts/README.md) lists each script, its inputs and t
 | `results/experiments/` | E1 to E6 models, logs and evidence |
 | `z_Full_Models/` | Full ISPL models retained for reference |
 
+## Saved experiment evidence
+
+| Experiment | Saved results |
+| --- | --- |
+| E1 | [Controlled reporting](results/experiments/E1/run_e1_2) |
+| E2 | [Private reporting goals](results/experiments/E2/run_e2_2) |
+| E3 | [Intention ablation benchmarks](results/experiments/E3/run_e3_1) and [graph checks](results/experiments/E3/graphs) |
+| E4 | [Public goal verdicts](results/experiments/E4/run_e4_1), [examples](results/experiments/E4/evidence) and [timing results](results/experiments/E4/benchmark) |
+| E5 | [Constrained reporting and intention inference](results/experiments/E5/run_e5_2) |
+| E6 | [Honest mistakes and lagged stock readings](results/experiments/E6/run_e6_2) |
+
+The E5 audit reuses the two restricted graph exports restored to `results/experiments/E5/run_e5_1/`. The E6 physical check uses the restricted M2 export from that folder.
+
 ## Reuse
 
 The project models and analysis are part of an MSc thesis. Contact the author before reusing or redistributing them. The bundled Python libraries include their own licences.
